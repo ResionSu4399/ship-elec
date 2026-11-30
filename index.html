@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="ss-ver" content="29933387">
+<meta name="ss-ver" content="29933388">
 <meta name="theme-color" content="#f4f1e9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1332,43 +1332,59 @@ function initB4() {
     svg.textContent = "";
     var g = S.mk("g");
 
-    /* 串联 */
-    var XL = 52, XR = 366, YT = 42, YB = 182;
+    /* ---------- 串联 ---------- */
+    var XL = 56, XR = 362, YT = 48, YB = 186;
     g.appendChild(S.t(210, 26, "串联", { anchor: "middle", size: 13, fill: "#1d3f63", weight: 600 }));
     g.appendChild(S.l(XL, YT, XR, YT, { stroke: S.WIRE, w: 2 }));
     g.appendChild(S.l(XR, YT, XR, YB, { stroke: S.WIRE, w: 2 }));
     g.appendChild(S.l(XL, YB, XR, YB, { stroke: S.WIRE, w: 2 }));
     g.appendChild(S.l(XL, YT, XL, YB, { stroke: S.WIRE, w: 2 }));
-    S.battV(g, XL, 112);
+    S.battV(g, XL, 116);
     S.resH(g, 160, YT, R1);
-    S.resV(g, XR, 112, R2);
-    g.appendChild(S.t(160, YT - 12, "R₁=" + S.f(R1, 1) + "Ω", { anchor: "middle", size: 11, fill: "#1d3f63", mono: 1, halo: 1 }));
-    g.appendChild(S.t(XR - 22, 108, "R₂=" + S.f(R2, 1) + "Ω", { anchor: "end", size: 11, fill: "#1d3f63", mono: 1 }));
-    g.appendChild(S.t(XL - 6, 110, "E=" + S.f(E, 1), { anchor: "end", size: 11, fill: "#6b7684", mono: 1 }));
-    S.arrow(g, 230, YB, 205, YB, "#c2410c", 2.2);
-    g.appendChild(S.t(246, YB - 7, "I=" + S.f(Is) + "A", { size: 11, fill: "#c2410c", mono: 1, weight: 600 }));
-    g.appendChild(S.t(160, YT + 24, "U₁=" + S.f(U1, 1) + "V", { anchor: "middle", size: 10.5, fill: "#2f6ea8", mono: 1 }));
-    g.appendChild(S.t(XR - 22, 132, "U₂=" + S.f(U2, 1) + "V", { anchor: "end", size: 10.5, fill: "#2f6ea8", mono: 1 }));
+    S.resV(g, XR, 116, R2);
 
-    /* 并联 */
-    var PL = 52, PR = 366, PT = 250, PB = 390;
-    g.appendChild(S.t(210, 234, "并联", { anchor: "middle", size: 13, fill: "#1d3f63", weight: 600 }));
+    g.appendChild(S.t(160, YT - 13, "R₁=" + S.f(R1, 1) + "Ω",
+      { anchor: "middle", size: 11, fill: "#1d3f63", mono: 1, halo: 1 }));
+    g.appendChild(S.t(XR - 26, 92, "R₂=" + S.f(R2, 1) + "Ω",
+      { anchor: "end", size: 11, fill: "#1d3f63", mono: 1 }));
+    g.appendChild(S.t(XL - 14, 112, "E=" + S.f(E, 1) + "V",
+      { anchor: "end", size: 11, fill: "#6b7684", mono: 1 }));
+
+    S.arrow(g, 268, YB, 236, YB, "#c2410c", 2.4);
+    g.appendChild(S.t(280, YB - 8, "I=" + S.f(Is) + "A",
+      { size: 11.5, fill: "#c2410c", mono: 1, weight: 600 }));
+    g.appendChild(S.t(160, YT + 26, "U₁=" + S.f(U1, 1) + "V",
+      { anchor: "middle", size: 10.5, fill: "#2f6ea8", mono: 1 }));
+    g.appendChild(S.t(XR - 26, 136, "U₂=" + S.f(U2, 1) + "V",
+      { anchor: "end", size: 10.5, fill: "#2f6ea8", mono: 1 }));
+
+    /* ---------- 并联 ---------- */
+    var PL = 56, PR = 362, PT = 250, PB = 392;
+    g.appendChild(S.t(210, 228, "并联", { anchor: "middle", size: 13, fill: "#1d3f63", weight: 600 }));
     g.appendChild(S.l(PL, PT, PR, PT, { stroke: S.WIRE, w: 2 }));
     g.appendChild(S.l(PL, PB, PR, PB, { stroke: S.WIRE, w: 2 }));
     g.appendChild(S.l(PL, PT, PL, PB, { stroke: S.WIRE, w: 2 }));
     g.appendChild(S.l(PR, PT, PR, PB, { stroke: S.WIRE, w: 2 }));
-    g.appendChild(S.l(200, PT, 200, PB, { stroke: S.WIRE, w: 2 }));
-    g.appendChild(S.l(290, PT, 290, PB, { stroke: S.WIRE, w: 2 }));
-    S.battV(g, PL, 320);
-    S.resV(g, 200, 320, R1);
-    S.resV(g, 290, 320, R2);
-    g.appendChild(S.t(PL - 6, 318, "E=" + S.f(E, 1), { anchor: "end", size: 11, fill: "#6b7684", mono: 1 }));
-    g.appendChild(S.t(200, PT + 16, "R₁", { anchor: "middle", size: 11, fill: "#1d3f63", mono: 1 }));
-    g.appendChild(S.t(290, PT + 16, "R₂", { anchor: "middle", size: 11, fill: "#1d3f63", mono: 1 }));
-    S.arrow(g, 300, PB, 325, PB, "#c2410c", 2.2);
-    g.appendChild(S.t(240, PB - 8, "I=" + S.f(Ip) + "A", { anchor: "middle", size: 11, fill: "#c2410c", mono: 1, weight: 600 }));
-    g.appendChild(S.t(200, PB - 16, "I₁=" + S.f(I1), { anchor: "middle", size: 10.5, fill: "#2f6ea8", mono: 1 }));
-    g.appendChild(S.t(290, PB - 16, "I₂=" + S.f(I2), { anchor: "middle", size: 10.5, fill: "#2f6ea8", mono: 1 }));
+    g.appendChild(S.l(188, PT, 188, PB, { stroke: S.WIRE, w: 2 }));
+    g.appendChild(S.l(292, PT, 292, PB, { stroke: S.WIRE, w: 2 }));
+    S.battV(g, PL, 322);
+    S.resV(g, 188, 322, R1);
+    S.resV(g, 292, 322, R2);
+
+    g.appendChild(S.t(PL - 14, 318, "E=" + S.f(E, 1) + "V",
+      { anchor: "end", size: 11, fill: "#6b7684", mono: 1 }));
+    g.appendChild(S.t(188 - 24, 322, "R₁=" + S.f(R1, 1) + "Ω",
+      { anchor: "end", size: 10.5, fill: "#1d3f63", mono: 1 }));
+    g.appendChild(S.t(292 + 24, 322, "R₂=" + S.f(R2, 1) + "Ω",
+      { size: 10.5, fill: "#1d3f63", mono: 1 }));
+
+    S.arrow(g, 330, PB, 352, PB, "#c2410c", 2.4);
+    g.appendChild(S.t(240, PB - 8, "I=" + S.f(Ip) + "A",
+      { anchor: "middle", size: 11.5, fill: "#c2410c", mono: 1, weight: 600 }));
+    g.appendChild(S.t(188, PB + 16, "I₁=" + S.f(I1),
+      { anchor: "middle", size: 10.5, fill: "#2f6ea8", mono: 1 }));
+    g.appendChild(S.t(292, PB + 16, "I₂=" + S.f(I2),
+      { anchor: "middle", size: 10.5, fill: "#2f6ea8", mono: 1 }));
     svg.appendChild(g);
 
     $c("a1").textContent = S.f(Is) + " A";
