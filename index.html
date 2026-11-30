@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="ss-ver" content="29933379">
+<meta name="theme-color" content="#f4f1e9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>船舶电气 · 交互学习</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --ink:#16212d;--ink2:#5b6a78;--ink3:#909ba6;
+  --line:#e4dfd4;--line2:#efeae0;--paper:#f4f1e9;--card:#fffdf9;
+  --blue:#1d3f63;--blue2:#2f6ea8;--acc:#c2410c;
+  --green:#15803d;--red:#b3261e;--amber:#b45309;--violet:#7c3aed;
+  --mono:ui-monospace,SFMono-Regular,"Cascadia Mono",Consolas,monospace;
+  --top:52px;--bot:66px;
+  --safeT:env(safe-area-inset-top,0px);
+  --safeB:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;margin:0;overflow:hidden;width:100%;max-width:100%}
+body{
+  background:var(--paper);color:var(--ink);
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  user-select:none;-webkit-user-select:none;
+}
+
+/* ================= 顶栏 ================= */
+#topbar{
+  position:fixed;top:0;left:0;right:0;height:calc(var(--top) + var(--safeT));
+  padding:var(--safeT) 10px 0;display:flex;align-items:center;gap:8px;
+  background:rgba(255,253,249,.94);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line2);z-index:60;
+}
+#topbar .ico{
+  width:36px;height:36px;flex:none;border:0;background:transparent;border-radius:9px;
+  color:var(--ink2);font-size:17px;line-height:36px;text-align:center;cursor:pointer;
+}
+#topbar .ico:active{background:#efeae0}
+#topbar .t{flex:1;min-width:0}
+#topbar .t b{display:block;font-size:13.5px;font-weight:600;color:var(--blue);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#topbar .t span{display:block;font-size:10.5px;color:var(--ink3);letter-spacing:.04em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+#topbar .pgn{font:12px var(--mono);color:var(--ink3);flex:none;padding-right:4px}
+
+/* 顶部细进度条 */
+#pbar{position:fixed;top:calc(var(--top) + var(--safeT));left:0;right:0;height:2px;
+  background:#e9e3d6;z-index:61}
+#pbar i{display:block;height:100%;width:0;background:var(--blue2);transition:width .25s ease}
+
+/* ================= 卡片流 ================= */
+#deck{
+  position:fixed;top:calc(var(--top) + var(--safeT) + 2px);left:0;right:0;
+  bottom:calc(var(--bot) + var(--safeB));
+  display:flex;overflow-x:auto;overflow-y:hidden;
+  scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;scrollbar-width:none;
+}
+#deck::-webkit-scrollbar{display:none}
+.slide{
+  flex:0 0 100vw;width:100vw;max-width:100vw;height:100%;scroll-snap-align:start;
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+}
+.s-in{
+  height:100%;display:flex;flex-direction:column;
+  padding:10px 14px 12px;gap:8px;overflow:hidden;
+}
+
+/* 卡头 */
+.s-head{display:flex;align-items:baseline;gap:8px;flex:none}
+.s-num{
+  font:600 11px/1 var(--mono);color:var(--blue2);background:#e9eff6;
+  padding:4px 6px;border-radius:4px;letter-spacing:.06em;flex:none
+}
+.s-head h3{margin:0;font-size:15.5px;line-height:1.3;letter-spacing:-.01em;font-weight:600}
+.s-tag{margin-left:auto;font-size:10px;color:#b3bcc5;flex:none;white-space:nowrap}
+.s-intro{margin:0;font-size:13px;line-height:1.6;color:var(--ink2);flex:none}
+
+/* 图 */
+.s-stage{
+  flex:1 1 0;min-height:110px;display:flex;align-items:center;justify-content:center;
+  background:#fbf9f3;border:1px solid var(--line2);border-radius:12px;
+  padding:6px;overflow:hidden;position:relative
+}
+.s-stage svg{width:100%;height:auto;max-height:100%;display:block;overflow:visible}
+.s-stage.tall{min-height:180px}
+
+/* 控件 */
+.s-ctrl{flex:none;display:flex;flex-direction:column;gap:7px}
+.s-row{display:flex;gap:10px;align-items:flex-end}
+.s-row .f{flex:1;min-width:0}
+.f{display:block}
+.f .fl{display:flex;justify-content:space-between;align-items:baseline;
+  font-size:12px;color:var(--ink2);margin-bottom:0;line-height:1.3}
+.f .fl b{font:600 13px var(--mono);color:var(--blue);font-variant-numeric:tabular-nums}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;margin:0
+}
+input[type=range]::-webkit-slider-runnable-track{
+  height:6px;border-radius:3px;background:#e2dccf
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:24px;height:24px;border-radius:50%;
+  background:#fff;border:2px solid var(--blue2);margin-top:-9px;
+  box-shadow:0 1px 4px rgba(22,33,45,.18)
+}
+input[type=range]:active::-webkit-slider-thumb{background:#eaf2fa}
+
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{
+  flex:1;min-width:0;padding:8px 6px;border:1px solid var(--line);border-radius:9px;
+  background:#fff;font:12.5px inherit;color:var(--ink2);cursor:pointer;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis
+}
+.seg button.on{background:#e8eff6;border-color:#b9cfe4;color:var(--blue);font-weight:600}
+.seg .btn{flex:0 0 auto}
+
+/* 读数 */
+.s-read{flex:none;display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.s-read.i4{grid-template-columns:repeat(4,1fr)}
+.s-read .r{background:#f7f4ec;border:1px solid var(--line2);border-radius:8px;
+  padding:5px 8px;min-width:0}
+.s-read .r span{display:block;font-size:10px;color:var(--ink3);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.s-read .r b{font:600 14px/1.3 var(--mono);font-variant-numeric:tabular-nums;
+  display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s-read b.g{color:var(--green)}.s-read b.r{color:var(--red)}
+.s-read b.a{color:var(--amber)}.s-read b.v{color:var(--violet)}
+
+/* 折叠区 */
+details.s-more{flex:none;border:1px solid var(--line2);border-radius:10px;background:#fbf9f3}
+details.s-more summary{
+  list-style:none;padding:9px 12px;font-size:12.5px;color:var(--ink2);cursor:pointer;
+  display:flex;align-items:center;gap:6px
+}
+details.s-more summary::-webkit-details-marker{display:none}
+details.s-more summary::after{content:"＋";margin-left:auto;color:#b3bcc5;font-size:13px}
+details.s-more[open] summary::after{content:"−"}
+details.s-more .body{padding:0 12px 12px;border-top:1px solid var(--line2);margin-top:0;
+  padding-top:10px}
+details.s-more .fx{
+  font:12px/1.85 var(--mono);color:#2b3a49;overflow-x:auto;
+  background:#f4f0e6;border-radius:8px;padding:8px 10px;margin:0 0 9px
+}
+details.s-more .fx .k{color:var(--acc);font-weight:600}
+details.s-more .fx .u{color:var(--ink3);font-size:11px}
+details.s-more .fx .g{color:var(--green);font-weight:600}
+details.s-more .fx .r{color:var(--red);font-weight:600}
+details.s-more .fx .b{color:var(--blue2);font-weight:600}
+details.s-more .fx .v{color:var(--violet);font-weight:600}
+details.s-more .fx i{font-style:normal;color:#9aa4ae}
+details.s-more .why{font-size:12.5px;line-height:1.65;color:var(--ink2);margin:0 0 9px}
+details.s-more .why b{color:var(--ink)}
+details.s-more .task{background:#fff8ec;border:1px solid #f0dfc0;border-radius:8px;
+  padding:8px 11px;font-size:12.5px;line-height:1.6;color:#7a5c22}
+details.s-more .task b{color:var(--amber);margin-right:4px}
+
+/* ================= 底栏 ================= */
+#bottombar{
+  position:fixed;left:0;right:0;bottom:0;height:calc(var(--bot) + var(--safeB));
+  padding:0 10px var(--safeB);display:flex;align-items:center;gap:8px;
+  background:rgba(255,253,249,.96);backdrop-filter:blur(10px);
+  border-top:1px solid var(--line2);z-index:60
+}
+#bottombar button{
+  flex:1;height:44px;border:1px solid var(--line);border-radius:11px;background:#fff;
+  font:13.5px inherit;color:var(--ink2);cursor:pointer;display:flex;align-items:center;
+  justify-content:center;gap:5px
+}
+#bottombar button:active{background:#f0ebe0}
+#bottombar button[disabled]{opacity:.38}
+#bottombar .dots{
+  flex:none;display:flex;gap:5px;padding:0 6px;align-items:center;min-width:56px;
+  justify-content:center
+}
+#bottombar .dots i{
+  width:6px;height:6px;border-radius:50%;background:#ded7c8;transition:.2s
+}
+#bottombar .dots i.on{background:var(--blue2);transform:scale(1.35)}
+
+/* ================= 目录抽屉 ================= */
+#drawer{
+  position:fixed;top:0;bottom:0;left:0;width:78%;max-width:320px;z-index:90;
+  background:#fffdf9;box-shadow:10px 0 40px rgba(22,33,45,.18);
+  transform:translateX(-104%);transition:transform .24s cubic-bezier(.32,.72,0,1);
+  display:flex;flex-direction:column;padding-top:var(--safeT)
+}
+#drawer.open{transform:none}
+#drawer .dh{padding:16px 16px 12px;border-bottom:1px solid var(--line2)}
+#drawer .dh h1{margin:0;font-size:16px;color:var(--blue);font-weight:600}
+#drawer .dh p{margin:3px 0 0;font-size:10.5px;color:var(--ink3);letter-spacing:.16em}
+#drawer .dprog{margin-top:10px;height:4px;border-radius:2px;background:#e9e3d6;overflow:hidden}
+#drawer .dprog i{display:block;height:100%;background:linear-gradient(90deg,#2f6ea8,#15803d);transition:width .3s}
+#drawer .dpt{font-size:10.5px;color:var(--ink3);margin-top:5px}
+#drawer nav{flex:1;overflow-y:auto;padding:8px 10px 24px;-webkit-overflow-scrolling:touch}
+#drawer .ch{font-size:10.5px;color:#a2acb6;letter-spacing:.05em;padding:13px 8px 5px;font-weight:600}
+#drawer a{
+  display:flex;gap:8px;align-items:center;padding:10px 9px;border-radius:9px;
+  color:var(--ink2);text-decoration:none;font-size:14px;line-height:1.35
+}
+#drawer a .no{font-size:10.5px;color:#b3bcc5;flex:none;font-family:var(--mono)}
+#drawer a .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#drawer a .dot{width:6px;height:6px;border-radius:50%;background:#e2dbcd;flex:none}
+#drawer a.on{background:#e8eff6;color:var(--blue);font-weight:600}
+#drawer a.on .dot{background:var(--blue2)}
+#drawer a.ready .dot{background:#a9c8a9}
+#drawer a.todo{opacity:.5}
+#scrim{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(22,33,45,.3);
+  z-index:80;opacity:0;pointer-events:none;transition:opacity .24s}
+#scrim.on{opacity:1;pointer-events:auto}
+
+/* ================= 节封面 / 完 ================= */
+.cover{display:flex;flex-direction:column;justify-content:center;height:100%;width:100%;padding:26px 22px;box-sizing:border-box}
+.cover .c1{font:11px var(--mono);color:var(--ink3);letter-spacing:.1em}
+.cover h2{margin:10px 0 0;font-size:26px;line-height:1.25;color:var(--blue);letter-spacing:-.015em}
+.cover p{margin:14px 0 0;font-size:14px;line-height:1.75;color:var(--ink2);max-width:100%;overflow-wrap:break-word}
+.cover .meta{margin-top:22px;display:flex;gap:8px;flex-wrap:wrap}
+.cover .meta i{font-style:normal;font-size:12px;background:#fff;border:1px solid var(--line);
+  border-radius:999px;padding:5px 12px;color:var(--ink2)}
+.cover .meta i b{color:var(--blue2);font-weight:600}
+.cover .go{margin-top:26px;align-self:flex-start;background:var(--blue);color:#fff;border:0;
+  border-radius:11px;padding:11px 22px;font:14px inherit;font-weight:600}
+
+.end{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:100%;padding:24px;text-align:center}
+.end .big{font-size:34px;color:#e2dbcc;line-height:1}
+.end h3{margin:16px 0 6px;font-size:17px;color:var(--ink)}
+.end p{margin:0;font-size:13px;color:var(--ink3)}
+.end button{margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:11px;
+  padding:11px 26px;font:14px inherit;color:var(--blue);font-weight:600}
+
+/* 待做 */
+.todo-pg{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:100%;padding:30px;text-align:center}
+.todo-pg .big{font-size:40px;color:#e6e0d3;line-height:1}
+.todo-pg h3{margin:16px 0 6px;font-size:16px;color:var(--ink2)}
+.todo-pg p{margin:0;font-size:13px;color:var(--ink3);line-height:1.7}
+
+/* 宽屏 */
+@media(min-width:760px){
+  .s-in{max-width:760px;margin:0 auto;width:100%}
+  .slide{display:flex;justify-content:center}
+}
+@media print{
+  #topbar,#bottombar,#drawer,#scrim,#pbar{display:none!important}
+  html,body{overflow:visible;height:auto}
+  #deck{position:static;display:block;overflow:visible}
+  .slide{height:auto;overflow:visible;page-break-after:always}
+  .s-in{min-height:auto}
+  details.s-more{display:block}
+  details.s-more[open] .body,details.s-more .body{display:block!important}
+}
+
+/* ================= 速查表 ================= */
+.sheet{display:flex;flex-direction:column;gap:8px}
+.sheet>div{background:#f7f4ec;border:1px solid var(--line2);border-radius:9px;padding:9px 12px}
+.sheet b{display:block;font-size:11px;color:var(--blue2);letter-spacing:.05em;margin-bottom:4px;font-weight:600}
+.sheet code{display:block;font:12px/1.9 var(--mono);color:#2b3a49;white-space:nowrap;overflow-x:auto}
+
+/* ================= 更新 ================= */
+#topbar .ico.upd{position:relative;color:var(--ink3);font-size:16px}
+#topbar .ico.upd i{
+  display:none;position:absolute;top:7px;right:6px;width:8px;height:8px;
+  border-radius:50%;background:#c2410c;border:1.5px solid #fffdf9
+}
+#updMask{
+  position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(22,33,45,.34);
+  z-index:95;opacity:0;pointer-events:none;transition:opacity .2s
+}
+#updMask.on{opacity:1;pointer-events:auto}
+#updSheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:96;
+  background:#fffdf9;border-radius:18px 18px 0 0;
+  box-shadow:0 -8px 40px rgba(22,33,45,.2);
+  transform:translateY(104%);transition:transform .26s cubic-bezier(.32,.72,0,1);
+  padding-bottom:calc(18px + var(--safeB));max-height:86vh;overflow-y:auto
+}
+#updSheet.on{transform:none}
+#updSheet .uh{
+  display:flex;align-items:center;padding:16px 18px 10px;
+  font-size:15px;font-weight:600;color:var(--ink)
+}
+#updSheet .uh button{
+  margin-left:auto;border:0;background:transparent;font-size:16px;color:var(--ink3);
+  width:32px;height:32px;border-radius:8px;cursor:pointer
+}
+#updSheet .uh button:active{background:#efeae0}
+#updSheet .ubody{padding:0 18px}
+.ustate{margin:0 0 8px;font-size:13.5px;color:var(--ink2);line-height:1.5}
+.udetail{
+  margin:0 0 12px;font:11.5px/1.75 var(--mono);color:#7d8792;
+  background:#f7f4ec;border:1px solid var(--line2);border-radius:9px;
+  padding:8px 11px;white-space:pre-wrap;word-break:break-all
+}
+.uprow{display:flex;gap:9px;margin-top:12px}
+.uprow button{
+  flex:1;height:46px;border:1px solid var(--line);border-radius:11px;background:#fff;
+  font:14px inherit;color:var(--ink2);cursor:pointer
+}
+.uprow button.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.uprow button[disabled]{opacity:.42}
+#updProg{height:6px;border-radius:3px;background:#e9e3d6;margin-top:14px;overflow:hidden}
+#updProg i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f6ea8,#15803d);
+  border-radius:3px;transition:width .3s}
+.unote{margin:14px 0 0;font-size:11.5px;line-height:1.7;color:#a8b0b8}
+
+</style>
+</head>
+<body>
+
+<header id="topbar">
+  <button class="ico" id="menuBtn" aria-label="目录">☰</button>
+  <div class="t"><b>船舶电气</b><span>INTERACTIVE LAB</span></div>
+  <button class="ico upd" id="updBtn" aria-label="更新"><i></i>↻</button>
+  <div class="pgn" id="dots">1 / 1</div>
+</header>
+<div id="pbar"><i id="pbarFill"></i></div>
+
+<div id="deck"></div>
+
+<footer id="bottombar">
+  <button id="prevBtn" disabled>← 上一块</button>
+  <button id="nextBtn">下一块 →</button>
+</footer>
+
+<div id="scrim"></div>
+<aside id="drawer">
+  <div class="dh">
+    <h1>船舶电气</h1>
+    <p>INTERACTIVE LAB</p>
+    <div class="dprog"><i></i></div>
+    <div class="dpt">已完成 0 / 0 节</div>
+  </div>
+  <nav id="dnav"></nav>
+</aside>
+
+<!-- 更新面板 -->
+<div id="updMask"></div>
+<div id="updSheet">
+  <div class="uh">
+    <span>内容更新</span>
+    <button id="updClose" aria-label="关闭">✕</button>
+  </div>
+  <div class="ubody">
+    <p class="ustate" id="updState">点「检查」看看有没有新内容</p>
+    <pre class="udetail" id="updDetail" style="display:none"></pre>
+    <label class="f" style="margin-top:4px">
+      <span class="fl">更新源地址<b id="updUrlState"></b></span>
+      <input id="updUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+             placeholder="http://192.168.1.5:8000" style="width:100%;height:44px;
+             border:1px solid var(--line);border-radius:10px;padding:0 12px;
+             font:13px var(--mono);color:var(--ink);background:#fff">
+    </label>
+    <div class="uprow">
+      <button id="updCheck">检查</button>
+      <button id="updGo" class="primary" disabled>立即更新</button>
+    </div>
+    <div id="updProg" style="display:none"><i id="updBar"></i></div>
+    <p class="unote">不装新 APK 也能换内容。把新版本放到电脑某个文件夹，双击「启动更新服务.bat」，手机连同一个 WiFi，把上面的地址填成电脑的局域网地址即可。</p>
+  </div>
+</div>
+
+<script>
+/* SS — 船舶电气交互学习：绘图与组件工具箱
+   任何章节文件都可以直接调用这里的函数 */
+(function () {
+"use strict";
+var NS = "http://www.w3.org/2000/svg";
+var FONT = '-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif';
+var MONO = 'ui-monospace,SFMono-Regular,Consolas,"Cascadia Mono",monospace';
+var BG = "#fbf9f3";
+var S = {};
+
+S.FONT = FONT; S.MONO = MONO; S.BG = BG; S.NS = NS;
+S.sections = {};
+S.register = function (o) { S.sections[o.id] = o; };
+
+/* ---------- 基础图元 ---------- */
+S.mk = function (tag, a) {
+  var e = document.createElementNS(NS, tag);
+  if (a) for (var k in a) { var v = a[k]; if (v !== undefined && v !== null && v !== false) e.setAttribute(k, v); }
+  return e;
+};
+S.t = function (x, y, s, o) {
+  o = o || {};
+  var e = S.mk("text", {
+    x: x, y: y, "font-family": o.mono ? MONO : FONT, "font-size": o.size || 12.5,
+    fill: o.fill || "#5b6a78", "text-anchor": o.anchor || "start", "font-weight": o.weight || 400
+  });
+  if (o.halo) {
+    e.setAttribute("stroke", o.haloColor || BG);
+    e.setAttribute("stroke-width", "3.4");
+    e.setAttribute("paint-order", "stroke");
+    e.setAttribute("stroke-linejoin", "round");
+  }
+  e.textContent = s; return e;
+};
+S.l = function (x1, y1, x2, y2, o) {
+  o = o || {};
+  return S.mk("line", {
+    x1: x1, y1: y1, x2: x2, y2: y2, stroke: o.stroke || "#9aa4ae",
+    "stroke-width": o.w || 1, "stroke-dasharray": o.dash, "stroke-linecap": "round", opacity: o.op
+  });
+};
+S.p = function (d, o) {
+  o = o || {};
+  return S.mk("path", {
+    d: d, fill: o.fill || "none", stroke: o.stroke || "#1d3f63", "stroke-width": o.w || 2,
+    "stroke-linejoin": "round", "stroke-linecap": "round", "stroke-dasharray": o.dash, opacity: o.op
+  });
+};
+S.c = function (cx, cy, r, o) {
+  o = o || {};
+  return S.mk("circle", { cx: cx, cy: cy, r: r, fill: o.fill || "#1d3f63", stroke: o.stroke || "none", "stroke-width": o.w || 1, opacity: o.op });
+};
+S.r = function (x, y, w, h, o) {
+  o = o || {};
+  return S.mk("rect", { x: x, y: y, width: w, height: h, fill: o.fill || "#1d3f63", stroke: o.stroke || "none", "stroke-width": o.sw || 1, rx: o.rx || 0, opacity: o.op });
+};
+S.arrow = function (parent, x1, y1, x2, y2, color, w) {
+  var a = Math.atan2(y2 - y1, x2 - x1), len = Math.hypot(x2 - x1, y2 - y1);
+  if (len < 1) return;
+  var hl = Math.min(11, Math.max(4, len * 0.38));
+  var bx = x2 - hl * Math.cos(a), by = y2 - hl * Math.sin(a);
+  parent.appendChild(S.l(x1, y1, bx, by, { stroke: color, w: w || 2 }));
+  var pz = hl * 0.45;
+  parent.appendChild(S.p("M" + x2 + " " + y2 +
+    "L" + (bx + pz * Math.sin(a)) + " " + (by - pz * Math.cos(a)) +
+    "L" + (bx - pz * Math.sin(a)) + " " + (by + pz * Math.cos(a)) + "Z", { fill: color, stroke: color, w: 1 }));
+};
+
+/* ---------- 坐标与曲线 ---------- */
+S.map = function (L, T, R, B, x0, x1, y0, y1) {
+  return {
+    L: L, T: T, R: R, B: B,
+    X: function (v) { return L + (v - x0) / (x1 - x0) * (R - L); },
+    Y: function (v) { return B - (v - y0) / (y1 - y0) * (B - T); }
+  };
+};
+S.curve = function (m, fn, x0, x1, n) {
+  n = n || 200;
+  var d = "", st = false;
+  for (var i = 0; i <= n; i++) {
+    var x = x0 + (x1 - x0) * i / n, y = fn(x);
+    if (!isFinite(y)) { st = false; continue; }
+    d += (st ? "L" : "M") + m.X(x).toFixed(1) + " " + m.Y(y).toFixed(1) + " ";
+    st = true;
+  }
+  return d;
+};
+S.axis = function (g, L, T, R, B, x0, x1, y0, y1, xs, ys, xf, yf, xl, yl) {
+  var x, y, px, py;
+  for (x = x0; x <= x1 + 1e-9; x += xs) {
+    px = L + (x - x0) / (x1 - x0) * (R - L);
+    g.appendChild(S.l(px, T, px, B, { stroke: "#f0ebe1" }));
+    g.appendChild(S.t(px, B + 15, xf(x), { anchor: "middle", size: 10.5, fill: "#909ba6", mono: 1 }));
+  }
+  for (y = y0; y <= y1 + 1e-9; y += ys) {
+    py = B - (y - y0) / (y1 - y0) * (B - T);
+    g.appendChild(S.l(L, py, R, py, { stroke: "#f0ebe1" }));
+    g.appendChild(S.t(L - 6, py + 4, yf(y), { anchor: "end", size: 10.5, fill: "#909ba6", mono: 1 }));
+  }
+  g.appendChild(S.l(L, B, R, B, { stroke: "#cdc6b7", w: 1.2 }));
+  g.appendChild(S.l(L, T, L, B, { stroke: "#cdc6b7", w: 1.2 }));
+  if (xl) g.appendChild(S.t((L + R) / 2, B + 34, xl, { anchor: "middle", size: 11.5, fill: "#909ba6" }));
+  if (yl) g.appendChild(S.t(L - 6, T - 10, yl, { size: 11, fill: "#909ba6" }));
+};
+
+/* ---------- 电路元件 ---------- */
+var WIRE = "#6b7684";
+S.WIRE = WIRE;
+S.resV = function (g, x, y, val, color) {
+  var len = 30 + Math.min(26, Math.log(Math.max(val, 0.3)) / Math.LN2 * 7);
+  g.appendChild(S.r(x - 15, y - len / 2, 30, len, { fill: BG }));
+  g.appendChild(S.r(x - 15, y - len / 2, 30, len, { fill: "#fff", stroke: color || "#1d3f63", sw: 2, rx: 3 }));
+  return len;
+};
+S.resH = function (g, x, y, val, color) {
+  var len = 30 + Math.min(26, Math.log(Math.max(val, 0.3)) / Math.LN2 * 7);
+  g.appendChild(S.r(x - len / 2, y - 15, len, 30, { fill: BG }));
+  g.appendChild(S.r(x - len / 2, y - 15, len, 30, { fill: "#fff", stroke: color || "#1d3f63", sw: 2, rx: 3 }));
+  return len;
+};
+S.battV = function (g, x, y) {
+  g.appendChild(S.r(x - 15, y - 17, 30, 34, { fill: BG }));
+  g.appendChild(S.l(x - 13, y - 9, x + 13, y - 9, { stroke: "#1d3f63", w: 2.2 }));
+  g.appendChild(S.l(x - 7, y + 9, x + 7, y + 9, { stroke: "#1d3f63", w: 5 }));
+};
+S.battH = function (g, x, y, flip) {
+  g.appendChild(S.r(x - 18, y - 13, 36, 26, { fill: BG }));
+  var px = flip ? x - 9 : x + 9, nx = flip ? x + 9 : x - 9;
+  g.appendChild(S.l(px, y - 12, px, y + 12, { stroke: "#1d3f63", w: 2.2 }));
+  g.appendChild(S.l(nx, y - 7, nx, y + 7, { stroke: "#1d3f63", w: 5 }));
+};
+S.node = function (g, x, y, label, o) {
+  o = o || {};
+  g.appendChild(S.c(x, y, 5, { fill: o.fill || "#1d3f63" }));
+  if (label) g.appendChild(S.t(x + (o.dx || 0), y + (o.dy || 0), label,
+    { size: 12, fill: o.fill || "#1d3f63", weight: 600, anchor: o.anchor || "middle", halo: 1 }));
+};
+S.terminal = function (g, x, y, label, dx, dy) {
+  g.appendChild(S.c(x, y, 7, { fill: "#fff", stroke: "#1d3f63", w: 2.2 }));
+  g.appendChild(S.t(x + dx, y + dy, label, { size: 13, fill: "#1d3f63", weight: 600, anchor: dx < 0 ? "end" : "start" }));
+};
+
+/* ---------- 绑定与格式 ---------- */
+S.bind = function (el, cb, dec) {
+  if (typeof el === "string") el = document.getElementById(el);
+  if (!el) return null;
+  var o = document.getElementById(el.id + "v");
+  function up() {
+    if (o) o.textContent = (+el.value).toFixed(dec === undefined ? 0 : dec);
+    cb();
+  }
+  el.addEventListener("input", up);
+  up();
+  return el;
+};
+S.bindC = function (cardId, key, cb, dec) {
+  return S.bind(document.getElementById(cardId + "-" + key), cb, dec);
+};
+S.bindGroup = function (el, cb) {
+  if (typeof el === "string") el = document.getElementById(el);
+  if (!el) return;
+  Array.prototype.forEach.call(el.children, function (b) {
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call(el.children, function (x) { x.classList.remove("on"); });
+      this.classList.add("on");
+      cb(this.getAttribute("data-v"));
+    });
+  });
+};
+S.f = function (v, n) {
+  if (Math.abs(v) < 5e-7) v = 0;
+  return v.toFixed(n === undefined ? 2 : n);
+};
+S.z6 = function (v) { return Math.abs(v) < 1e-6 ? "0.000" : S.f(v, 3); };
+S.svgOf = function (id) { return document.getElementById(id + "-svg"); };
+S.fxOf = function (id) { return document.getElementById(id + "-fx"); };
+S.scope = function (cardId) {
+  return function (k) { return document.getElementById(cardId + "-" + k); };
+};
+
+/* ---------- 卡片（一屏） ---------- */
+S.slide = function (o) {
+  var h = o.h || 340;
+  var out = '<section class="slide" id="' + o.id + '"><div class="s-in">';
+  out += '<div class="s-head"><span class="s-num">' + o.num + '</span><h3>' + o.title + '</h3>';
+  if (o.tag) out += '<span class="s-tag">' + o.tag + '</span>';
+  out += '</div>';
+  if (o.intro) out += '<p class="s-intro">' + o.intro + '</p>';
+  out += '<div class="s-stage' + (o.tall ? " tall" : "") + '">' +
+    '<svg id="' + o.id + '-svg" viewBox="0 0 ' + (o.w || 420) + ' ' + h + '" preserveAspectRatio="xMidYMid meet"></svg></div>';
+
+  if (o.controls && o.controls.length) {
+    var nrange = o.controls.filter(function (c) { return !c.type; }).length;
+    var two = nrange >= 3 && !o.controls.some(function (c) { return c.type === "btn"; });
+    out += '<div class="s-ctrl' + (two ? " g2" : "") + '"' + (two ? ' style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px"' : '') + '>';
+    o.controls.forEach(function (c) {
+      if (c.type === "group") {
+        out += '<div class="seg" id="' + o.id + '-' + c.id + '" style="grid-column:1/-1">';
+        c.items.forEach(function (it, i) {
+          out += '<button class="' + (i === 0 ? "on" : "") + '" data-v="' + it.v + '">' + it.t + '</button>';
+        });
+        out += '</div>';
+      } else if (c.type === "btn") {
+        out += '<div class="seg" style="grid-column:1/-1"><button class="btn" id="' + o.id + '-' + c.id +
+          '" style="flex:1">' + c.text + '</button></div>';
+      } else {
+        var dec = c.dec === undefined ? 0 : c.dec;
+        out += '<label class="f"><span class="fl">' + c.label +
+          '<b id="' + o.id + '-' + c.id + 'v">' + (+c.val).toFixed(dec) + '</b></span>' +
+          '<input type="range" id="' + o.id + '-' + c.id + '" min="' + c.min + '" max="' + c.max +
+          '" step="' + c.step + '" value="' + c.val + '"></label>';
+      }
+    });
+    out += '</div>';
+  }
+
+  if (o.readouts && o.readouts.length) {
+    out += '<div class="s-read' + (o.readouts.length > 4 ? " i4" : "") + '">';
+    o.readouts.forEach(function (r) {
+      out += '<div class="r"><span>' + r.label + '</span><b' + (r.cls ? ' class="' + r.cls + '"' : '') +
+        ' id="' + o.id + '-' + r.id + '">' + (r.val || "—") + '</b></div>';
+    });
+    out += '</div>';
+  }
+
+  var more = "";
+  if (o.note) more += '<p class="why">' + o.note + '</p>';
+  if (o.task) more += '<div class="task"><b>试一试</b>' + o.task + '</div>';
+  if (o.fx !== false || o.note || o.task) {
+    out += '<details class="s-more"><summary>公式 · 原理 · 试一试</summary><div class="body">';
+    if (o.fx !== false) out += '<div class="fx" id="' + o.id + '-fx"></div>';
+    out += more + '</div></details>';
+  }
+  out += '</div></section>';
+  return out;
+};
+
+/* ---------- 节封面 ---------- */
+S.cover = function (o) {
+  return '<section class="slide" id="' + o.id + '"><div class="cover">' +
+    '<div class="c1">' + o.crumb + '</div>' +
+    '<h2>' + o.title + '</h2>' +
+    '<p>' + o.desc + '</p>' +
+    '<div class="meta">' + o.meta.map(function (m, i) {
+      return '<i><b>' + (i + 1) + '</b> ' + m + '</i>';
+    }).join("") + '</div>' +
+    '<button class="go" id="' + o.id + '-go">开始 →</button>' +
+    '</div></section>';
+};
+
+/* ---------- 节结束 ---------- */
+S.endCard = function (o) {
+  return '<section class="slide" id="' + o.id + '"><div class="end">' +
+    '<div class="big">✦</div><h3>' + o.title + '</h3><p>' + o.desc + '</p>' +
+    '<button id="' + o.id + '-next">' + (o.next || "下一节") + '</button></div></section>';
+};
+
+/* ---------- 速查（一屏可滚） ---------- */
+S.sheetSlide = function (o) {
+  var out = '<section class="slide" id="' + o.id + '"><div class="s-in">';
+  out += '<div class="s-head"><span class="s-num">✦</span><h3>' + o.title + '</h3>' +
+    (o.tag ? '<span class="s-tag">' + o.tag + '</span>' : '') + '</div>';
+  if (o.intro) out += '<p class="s-intro">' + o.intro + '</p>';
+  out += '<div class="sheet">';
+  o.groups.forEach(function (g) {
+    out += '<div><b>' + g.title + '</b>';
+    g.items.forEach(function (it) { out += '<code>' + it + '</code>'; });
+    out += '</div>';
+  });
+  out += '</div>';
+  if (o.task) out += '<div class="task" style="margin-top:10px"><b>用法</b>' + o.task + '</div>';
+  out += '</div></section>';
+  return out;
+};
+
+window.SS = S;
+})();
+
+</script>
+<script>
+/* 应用外壳：目录、卡片流、路由 */
+(function () {
+"use strict";
+var S = window.SS;
+
+/* 默认更新源（公网，任何网络都能用）；部署后由 deploy.ps1 自动改写 */
+window.UPD_DEFAULT = "https://ResionSu4399.github.io/ship-elec";
+
+/* ================= 教材目录 =================
+   加新章节：加一行 { id, no, name }，id 与 sections/xxx.js 里 register 的一致
+   ============================================ */
+var CATALOG = [
+  { ch: "第一章　船舶电子电气基础", secs: [
+    { id: "1-1", no: "第一节", name: "直流电路" },
+    { id: "1-2", no: "第二节", name: "正弦交流电路" },
+    { id: "1-3", no: "第三节", name: "电磁感应及静电感应" },
+    { id: "1-4", no: "第四节", name: "电子技术基础" }
+  ]},
+  { ch: "第二章　船舶电机与电力拖动系统", secs: [
+    { id: "2-1", no: "第一节", name: "变压器" },
+    { id: "2-2", no: "第二节", name: "交流异步电动机" },
+    { id: "2-3", no: "第三节", name: "控制电机" },
+    { id: "2-4", no: "第四节", name: "船舶常用控制电器" },
+    { id: "2-5", no: "第五节", name: "异步电动机常用控制电路" },
+    { id: "2-6", no: "第六节", name: "船舶舵机控制系统" }
+  ]},
+  { ch: "第三章　船舶发电与配电系统", secs: [
+    { id: "3-1", no: "—", name: "节次待补" }
+  ]}
+];
+
+var FLAT = [];
+CATALOG.forEach(function (c) {
+  c.secs.forEach(function (s) { s.ch = c.ch; FLAT.push(s); });
+});
+
+var deck, dotsEl, prevBtn, nextBtn, pbar, titre, sub, lastKey = "ss.last";
+var curIdx = 0, curCount = 1, curSec = null;
+
+function ready(id) { return !!S.sections[id]; }
+
+/* ---------- 抽屉目录 ---------- */
+function renderTree() {
+  var h = "";
+  CATALOG.forEach(function (c) {
+    h += '<div class="ch">' + c.ch + '</div>';
+    c.secs.forEach(function (s) {
+      var cls = ready(s.id) ? "ready" : "todo";
+      h += '<a href="#' + s.id + '" data-id="' + s.id + '" class="' + cls + '">' +
+        '<span class="no">' + s.no + '</span><span class="nm">' + s.name + '</span><span class="dot"></span></a>';
+    });
+  });
+  document.getElementById("dnav").innerHTML = h;
+  var done = FLAT.filter(function (s) { return ready(s.id); }).length;
+  document.querySelector("#drawer .dprog i").style.width = (done / FLAT.length * 100) + "%";
+  document.querySelector("#drawer .dpt").textContent = "已完成 " + done + " / " + FLAT.length + " 节";
+}
+
+function markActive(id) {
+  Array.prototype.forEach.call(document.querySelectorAll("#dnav a"), function (a) {
+    a.classList.toggle("on", a.getAttribute("data-id") === id);
+  });
+}
+
+/* ---------- 卡片流 ---------- */
+function goto(i, smooth) {
+  if (!deck || curCount <= 0) return;
+  i = Math.max(0, Math.min(curCount - 1, i));
+  deck.scrollTo({ left: i * deck.clientWidth, behavior: smooth === false ? "auto" : "smooth" });
+}
+
+function syncBar() {
+  if (!deck) return;
+  var w = deck.clientWidth || 1;
+  var i = Math.round(deck.scrollLeft / w);
+  if (i !== curIdx) curIdx = i;
+  dotsEl.textContent = (curIdx + 1) + " / " + curCount;
+  prevBtn.disabled = curIdx <= 0;
+  nextBtn.disabled = curIdx >= curCount - 1;
+  pbar.style.width = ((curIdx + 1) / curCount * 100) + "%";
+}
+
+/* ---------- 渲染一节 ---------- */
+function show(id) {
+  var sec = null, idx = -1;
+  for (var i = 0; i < FLAT.length; i++) if (FLAT[i].id === id) { sec = FLAT[i]; idx = i; }
+  curSec = sec;
+  markActive(id);
+  deck.innerHTML = "";
+  deck.scrollLeft = 0;
+  curIdx = 0;
+
+  if (!sec) {
+    titre.textContent = "没找到";
+    sub.textContent = "";
+    deck.innerHTML = '<section class="slide"><div class="todo-pg"><div class="big">◷</div>' +
+      '<h3>没找到这一节</h3><p>从左上角目录里选一节。</p></div></section>';
+    curCount = 1; syncBar(); return;
+  }
+
+  titre.textContent = sec.no + "　" + sec.name;
+  sub.textContent = sec.ch;
+
+  if (ready(id)) {
+    S.sections[id].mount(deck);
+    curCount = Math.max(1, deck.children.length);
+    try { localStorage.setItem(lastKey, id); } catch (e) {}
+    var go = document.getElementById(id + "-go");
+    if (go) go.onclick = function () { goto(1); };
+    var nx = document.getElementById(id + "-next");
+    if (nx) {
+      var next = FLAT[idx + 1];
+      if (next) {
+        nx.onclick = function () { location.hash = "#" + next.id; };
+        nx.textContent = next.no + " " + next.name + " →";
+      } else {
+        nx.onclick = function () { openDrawer(); };
+        nx.textContent = "看目录";
+      }
+    }
+  } else {
+    deck.innerHTML = '<section class="slide"><div class="todo-pg"><div class="big">◷</div>' +
+      '<h3>' + sec.name + '</h3><p>这一节的交互还没做。<br>做好后不用更新 App，直接就会出现。</p></div></section>';
+    curCount = 1;
+  }
+  syncBar();
+}
+
+/* ---------- 抽屉 ---------- */
+function openDrawer() {
+  document.getElementById("drawer").classList.add("open");
+  document.getElementById("scrim").classList.add("on");
+}
+function closeDrawer() {
+  document.getElementById("drawer").classList.remove("open");
+  document.getElementById("scrim").classList.remove("on");
+}
+
+/* ---------- 启动 ---------- */
+function boot() {
+  deck = document.getElementById("deck");
+  dotsEl = document.getElementById("dots");
+  prevBtn = document.getElementById("prevBtn");
+  nextBtn = document.getElementById("nextBtn");
+  pbar = document.getElementById("pbarFill");
+  titre = document.querySelector("#topbar .t b");
+  sub = document.querySelector("#topbar .t span");
+
+  renderTree();
+
+  document.getElementById("menuBtn").onclick = openDrawer;
+  document.getElementById("scrim").onclick = closeDrawer;
+  document.getElementById("dnav").addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest("a") : null;
+    if (a) closeDrawer();
+  });
+
+  prevBtn.onclick = function () { goto(curIdx - 1); };
+  nextBtn.onclick = function () { goto(curIdx + 1); };
+
+  var t = 0;
+  deck.addEventListener("scroll", function () {
+    if (t) return;
+    t = setTimeout(function () { t = 0; syncBar(); }, 60);
+  }, { passive: true });
+
+  window.addEventListener("resize", function () { goto(curIdx, false); });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") goto(curIdx + 1);
+    else if (e.key === "ArrowLeft") goto(curIdx - 1);
+  });
+
+  window.addEventListener("hashchange", function () { show(location.hash.slice(1)); });
+
+  var start = location.hash.slice(1);
+  if (!start) { try { start = localStorage.getItem(lastKey) || ""; } catch (e) {} }
+  if (!start || !FLAT.some(function (s) { return s.id === start; })) {
+    var f = FLAT.filter(function (s) { return ready(s.id); })[0];
+    start = f ? f.id : FLAT[0].id;
+  }
+  location.hash = "#" + start;
+  show(start);
+}
+
+window.SSAPP = { boot: boot, catalog: CATALOG, flat: FLAT };
+})();
+
+</script>
+<script>
+/* 内容热更新：检测 / 下载 / 重启生效 */
+(function () {
+"use strict";
+
+var host = window.AppHost || null;
+var info = null;
+var state = "idle";      // idle | checking | new | uptodate | downloading | done | error
+var remote = null;
+
+try { if (host) info = JSON.parse(host.info()); } catch (e) { info = null; }
+
+var btn, sheet, mask, stEl, urlEl, chkBtn, goBtn, progEl, progBar, closeBtn, urlState;
+
+function q(id) { return document.getElementById(id); }
+
+function fmtSize(n) {
+  if (!n) return "";
+  return (n / 1024).toFixed(0) + " KB";
+}
+
+function setState(s, msg) {
+  state = s;
+  var dot = btn ? btn.querySelector("i") : null;
+  if (dot) dot.style.display = (s === "new") ? "block" : "none";
+  if (!stEl) return;
+  var color = "#5b6a78", text = "";
+  if (s === "idle") text = "点「检查」看看有没有新内容";
+  else if (s === "checking") { text = "正在检查…"; color = "#2f6ea8"; }
+  else if (s === "new") { color = "#c2410c"; text = "发现新版本"; }
+  else if (s === "uptodate") { color = "#15803d"; text = "已是最新版本"; }
+  else if (s === "downloading") { color = "#2f6ea8"; text = msg || "正在更新…"; }
+  else if (s === "done") { color = "#15803d"; text = "更新完成"; }
+  else if (s === "error") { color = "#b3261e"; text = msg || "出错了"; }
+  stEl.textContent = text;
+  stEl.style.color = color;
+
+  if (goBtn) {
+    if (s === "new") { goBtn.textContent = "立即更新"; goBtn.disabled = false; }
+    else if (s === "done") { goBtn.textContent = "重启生效"; goBtn.disabled = false; }
+    else if (s === "downloading") { goBtn.textContent = "更新中…"; goBtn.disabled = true; }
+    else { goBtn.textContent = "立即更新"; goBtn.disabled = (s !== "idle" && s !== "uptodate"); }
+  }
+  if (progEl) progEl.style.display = (s === "downloading" || s === "done") ? "block" : "none";
+}
+
+function detail() {
+  if (!remote) return "";
+  var a = "当前 " + (remote.local || 0);
+  var b = "最新 " + (remote.remote || 0);
+  var extra = [];
+  if (remote.size) extra.push(fmtSize(remote.size));
+  if (remote.date) extra.push(remote.date);
+  var s = a + "　→　" + b;
+  if (extra.length) s += "　·　" + extra.join("　·　");
+  if (remote.note) s += "\n" + remote.note;
+  return s;
+}
+
+function openSheet() {
+  if (!sheet) return;
+  sheet.classList.add("on");
+  mask.classList.add("on");
+  if (urlEl && host) {
+    try {
+      var i2 = JSON.parse(host.info());
+      if (!urlEl.value) urlEl.value = i2.url || "";
+    } catch (e) {}
+  }
+  if (state === "idle" && host) check();
+}
+
+function closeSheet() {
+  if (sheet) sheet.classList.remove("on");
+  if (mask) mask.classList.remove("on");
+}
+
+function check() {
+  if (!host) { setState("error", "只有在 App 里才能更新内容"); return; }
+  var u = urlEl ? urlEl.value.trim() : "";
+  if (u) host.setUrl(u);
+  setState("checking");
+  host.check();
+}
+
+function doUpdate() {
+  if (!host) return;
+  if (state === "done") { host.reload(); return; }
+  setState("downloading", "正在下载…");
+  if (progBar) progBar.style.width = "8%";
+  host.update();
+}
+
+/* Java 侧回调 */
+window.__upd = function (o) {
+  if (!o || !o.event) return;
+  if (o.event === "check") {
+    if (!o.ok) { setState("error", "连不上：" + (o.msg || "检查地址和 WiFi")); return; }
+    remote = o;
+    if (o.hasNew) {
+      setState("new");
+      if (stEl) stEl.title = detail();
+      /* 打开面板时把版本信息写进去 */
+      showDetail();
+    } else {
+      setState("uptodate");
+      showDetail();
+    }
+  } else if (o.event === "progress") {
+    setState("downloading", o.msg || "正在更新…");
+    if (progBar) progBar.style.width = Math.max(8, o.pct || 0) + "%";
+  } else if (o.event === "update") {
+    if (o.ok) {
+      setState("done");
+      if (progBar) progBar.style.width = "100%";
+      showDetail("更新好了，" + fmtSize(o.bytes) + "。点下面的按钮重启生效。");
+    } else {
+      setState("error", o.msg || "更新失败");
+    }
+  } else if (o.event === "error") {
+    setState("error", o.msg || "出错了");
+  }
+};
+
+var detEl;
+function showDetail(extra) {
+  if (!detEl) return;
+  var t = "";
+  if (extra) t = extra + "\n";
+  if (remote) t += detail();
+  detEl.textContent = t;
+  detEl.style.display = t ? "block" : "none";
+}
+
+function boot() {
+  btn = q("updBtn");
+  sheet = q("updSheet");
+  mask = q("updMask");
+  stEl = q("updState");
+  detEl = q("updDetail");
+  urlEl = q("updUrl");
+  chkBtn = q("updCheck");
+  goBtn = q("updGo");
+  progEl = q("updProg");
+  progBar = q("updBar");
+  closeBtn = q("updClose");
+  urlState = q("updUrlState");
+
+  if (!btn) return;
+
+  /* 浏览器里没有桥，按钮藏起来 */
+  if (!host) {
+    btn.style.display = "none";
+    return;
+  }
+  btn.style.display = "block";
+  setState("idle");
+
+  btn.onclick = openSheet;
+  if (closeBtn) closeBtn.onclick = closeSheet;
+  if (mask) mask.onclick = closeSheet;
+  if (chkBtn) chkBtn.onclick = check;
+  if (goBtn) goBtn.onclick = doUpdate;
+
+  /* 启动后静默检查一次（没填过就用内置的公网地址） */
+  try {
+    var i3 = JSON.parse(host.info());
+    if (!i3.url && window.UPD_DEFAULT) {
+      host.setUrl(window.UPD_DEFAULT);
+      i3.url = window.UPD_DEFAULT;
+    }
+    if (i3.url) setTimeout(function () { host.check(); }, 900);
+  } catch (e) {}
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", boot);
+} else {
+  boot();
+}
+})();
+
+</script>
+<script>
+/* 第一章 第一节　直流电路 —— 卡片流版 */
+(function () {
+"use strict";
+var S = window.SS;
+
+/* ================= 01 电路模型 ================= */
+function b1() {
+  return S.slide({
+    id: "b1", num: "01", title: "电路的组成与电路模型", tag: "图 1-3", h: 300,
+    intro: "电源、负载、中间环节——一个完整电路就这三样。电池有内阻，导线和开关的电阻小到可以不管。",
+    controls: [
+      { id: "e1", label: "电动势 E", min: 1.5, max: 6, step: 0.1, val: 3, dec: 1 },
+      { id: "r0", label: "内阻 r₀", min: 0.1, max: 2, step: 0.1, val: 0.5, dec: 1 },
+      { id: "rl", label: "灯泡电阻 R", min: 2, max: 30, step: 0.5, val: 10, dec: 1 },
+      { type: "btn", id: "sw1", text: "断开开关" }
+    ],
+    readouts: [
+      { id: "a1", label: "电流 I", cls: "g", val: "0.286 A" },
+      { id: "a2", label: "端电压 U", val: "2.86 V" },
+      { id: "a3", label: "灯泡功率", val: "0.82 W" },
+      { id: "a4", label: "效率 η", val: "95.2 %" }
+    ],
+    note: "<b>为什么要\"电路模型\"？</b>真实元件复杂得没法算。教材的办法是：突出主要电气性能，忽略次要因素——干电池只留 E 和 r₀，灯泡只留 R，导线开关当理想导体。这一简化，电路才变成能列方程的东西。",
+    task: "把开关断开，看端电压——它为什么等于 E？再把灯泡拖到 2 Ω，端电压掉到多少。"
+  });
+}
+
+function initB1() {
+  var $c = S.scope("b1"), svg = S.svgOf("b1"), closed = true;
+  function draw() {
+    var E = +$c("e1").value, r0 = +$c("r0").value, R = +$c("rl").value;
+    var I = closed ? E / (R + r0) : 0;
+    var U = closed ? I * R : E;
+    var Pk = I * I * R, PE = E * I;
+    svg.textContent = "";
+    var g = S.mk("g");
+    var XL = 62, XR = 366, YT = 52, YB = 246;
+
+    g.appendChild(S.l(XL, YT, XR, YT, { stroke: S.WIRE, w: 2 }));
+    g.appendChild(S.l(XR, YT, XR, YB, { stroke: S.WIRE, w: 2 }));
+    g.appendChild(S.l(XL, YB, XR, YB, { stroke: S.WIRE, w: 2 }));
+    g.appendChild(S.l(XL, YT, XL, YB, { stroke: S.WIRE, w: 2 }));
+
+    S.battV(g, XL, 128);
+    g.appendChild(S.l(XL, 145, XL, 172, { stroke: S.WIRE, w: 2 }));
+    S.resV(g, XL, 196, r0, "#7c3aed");
+    g.appendChild(S.l(XL, 224, XL, YB, { stroke: S.WIRE, w: 2 }));
+    g.appendChild(S.t(XL - 6, 126, "E=" + S.f(E, 1) + "V", { anchor: "end", size: 11.5, fill: "#6b7684", mono: 1 }));
+    g.appendChild(S.t(XL - 6, 200, "r₀=" + S.f(r0, 1) + "Ω", { anchor: "end", size: 11.5, fill: "#7c3aed", mono: 1 }));
+
+    var sx1 = 186, sx2 = 250;
+    g.appendChild(S.l(XL, YT, sx1, YT, { stroke: S.WIRE, w: 2 }));
+    g.appendChild(S.l(sx2, YT, XR, YT, { stroke: S.WIRE, w: 2 }));
+    g.appendChild(S.c(sx1, YT, 5, { fill: "#fff", stroke: S.WIRE, w: 2 }));
+    g.appendChild(S.c(sx2, YT, 5, { fill: "#fff", stroke: S.WIRE, w: 2 }));
+    if (closed) {
+      g.appendChild(S.l(sx1, YT, sx2, YT, { stroke: "#c2410c", w: 3 }));
+      g.appendChild(S.t((sx1 + sx2) / 2, YT - 12, "S 闭合", { anchor: "middle", size: 11.5, fill: "#c2410c", weight: 600 }));
+    } else {
+      g.appendChild(S.l(sx1, YT, sx2 - 8, YT - 26, { stroke: "#c2410c", w: 3 }));
+      g.appendChild(S.t((sx1 + sx2) / 2, YT - 34, "S 断开", { anchor: "middle", size: 11.5, fill: "#c2410c", weight: 600 }));
+    }
+
+    S.resV(g, XR, 122, R, "#1d3f63");
+    g.appendChild(S.t(XR - 24, 118, "R=" + S.f(R, 1) + "Ω", { anchor: "end", size: 11.5, fill: "#1d3f63", mono: 1 }));
+    g.appendChild(S.t(XR - 24, 136, "灯泡", { anchor: "end", size: 10, fill: "#909ba6" }));
+
+    if (closed && I > 0.001) {
+      S.arrow(g, 268, YB, 240, YB, "#c2410c", 2.4);
+      g.appendChild(S.t(286, YB - 8, "I = " + S.f(I, 3) + " A", { size: 12, fill: "#c2410c", mono: 1, weight: 600 }));
+      g.appendChild(S.l(XL + 18, 96, XL + 18, 160, { stroke: "#2f6ea8", w: 1.5 }));
+      g.appendChild(S.l(XL + 12, 96, XL + 24, 96, { stroke: "#2f6ea8", w: 1.5 }));
+      g.appendChild(S.l(XL + 12, 160, XL + 24, 160, { stroke: "#2f6ea8", w: 1.5 }));
+      g.appendChild(S.t(XL + 28, 130, "U=" + S.f(U, 2) + "V", { size: 11, fill: "#2f6ea8", weight: 600, mono: 1 }));
+    }
+    g.appendChild(S.t(210, YB + 34,
+      closed ? "I = E/(R+r₀)　U = E − Ir₀" : "I = 0，端电压 U = E",
+      { anchor: "middle", size: 12, fill: closed ? "#5b6a78" : "#c2410c", mono: 1 }));
+    svg.appendChild(g);
+
+    $c("a1").textContent = S.f(I, 3) + " A";
+    $c("a2").textContent = S.f(U, 2) + " V";
+    $c("a3").textContent = S.f(Pk, 2) + " W";
+    $c("a4").textContent = PE > 0 ? S.f(Pk / PE * 100, 1) + " %" : "—";
+    $c("a1").className = closed ? "g" : "a";
+
+    S.fxOf("b1").innerHTML = closed
+      ? "I = E/(R+r₀) = " + S.f(E, 1) + "/(" + S.f(R, 1) + "+" + S.f(r0, 1) + ") = <span class='k'>" + S.f(I, 3) + " A</span><br>" +
+        "U = E − I·r₀ = " + S.f(E, 1) + " − " + S.f(I * r0, 3) + " = <span class='k'>" + S.f(U, 2) + " V</span><br>" +
+        "P<sub>E</sub> " + S.f(PE, 2) + " W = P<sub>灯</sub> " + S.f(Pk, 2) + " W + P<sub>内阻</sub> " + S.f(I * I * r0, 3) + " W"
+      : "开关断开 → I = 0，U = E = <span class='k'>" + S.f(E, 1) + " V</span><br>" +
+        "<i>教材 (4)：开路时端电压等于电动势，可用来测 E</i>";
+  }
+  S.bindC("b1", "e1", draw, 1);
+  S.bindC("b1", "r0", draw, 1);
+  S.bindC("b1", "rl", draw, 1);
+  $c("sw1").addEventListener("click", function () {
+    closed = !closed;
+    this.textContent = closed ? "断开开关" : "闭合开关";
+    draw();
+  });
+  draw();
+}
+
+/* ================= 02 参考方向 ================= */
+function b2() {
+  return S.slide({
+    id: "b2", num: "02", title: "电流与电压的参考方向", tag: "图 1-4、1-5", h: 268,
+    intro: "算之前先\"假设\"一个方向。算出来是正的，实际就和假设一致；是负的，就反过来。",
+    controls: [
+      { id: "va", label: "a 点电位 Vₐ", min: -12, max: 12, step: 0.5, val: 12, dec: 1 },
+      { id: "vb", label: "b 点电位 V_b", min: -12, max: 12, step: 0.5, val: 3, dec: 1 },
+      { id: "rb", label: "电阻 R", min: 1, max: 20, step: 0.5, val: 6, dec: 1 }
+    ],
+    readouts: [
+      { id: "a1", label: "U_ab", cls: "v", val: "9.0 V" },
+      { id: "a2", label: "电流 I", cls: "g", val: "1.50 A" },
+      { id: "a3", label: "实际方向", val: "a → b" }
+    ],
+    note: "<b>参考方向不是猜，是记账。</b>不知道电流往哪流就先随便画个箭头，所有方程按它写。算出负数只说明真实方向和箭头相反——题照样对。<br><br>电压：U<sub>ab</sub> = V<sub>a</sub> − V<sub>b</sub>，双下标前高后低为正。",
+    task: "把 V<sub>a</sub> 拖到 0、V<sub>b</sub> 拖到 10，看电流变负数、箭头翻面。"
+  });
+}
+
+function initB2() {
+  var $c = S.scope("b2"), svg = S.svgOf("b2");
+  function draw() {
+    var Va = +$c("va").value, Vb = +$c("vb").value, R = +$c("rb").value;
+    var Uab = Va - Vb, I = Uab / R;
+    svg.textContent = "";
+    var g = S.mk("g");
+    var ax = 62, bx = 358, cy = 152;
+
+    g.appendChild(S.l(ax, cy, bx, cy, { stroke: S.WIRE, w: 2 }));
+    S.resH(g, 210, cy, R, "#1d3f63");
+    g.appendChild(S.t(210, cy + 30, "R = " + S.f(R, 1) + " Ω", { anchor: "middle", size: 11.5, fill: "#1d3f63", mono: 1 }));
+
+    S.node(g, ax, cy, "a", { anchor: "middle", dy: 26 });
+    S.node(g, bx, cy, "b", { anchor: "middle", dy: 26 });
+    g.appendChild(S.t(ax - 10, cy + 4, "Vₐ = " + S.f(Va, 1) + " V", { anchor: "end", size: 11, fill: "#2f6ea8", mono: 1 }));
+    g.appendChild(S.t(bx + 10, cy + 4, "V_b = " + S.f(Vb, 1) + " V", { size: 11, fill: "#2f6ea8", mono: 1 }));
+
+    var uy = cy - 92;
+    if (Math.abs(Uab) > 0.001) {
+      if (Uab > 0) S.arrow(g, ax + 24, uy, bx - 24, uy, "#7c3aed", 2.2);
+      else S.arrow(g, bx - 24, uy, ax + 24, uy, "#7c3aed", 2.2);
+      g.appendChild(S.t(210, uy - 14, "U_ab = " + S.f(Uab, 1) + " V",
+        { anchor: "middle", size: 13, fill: "#7c3aed", mono: 1, weight: 600, halo: 1 }));
+      g.appendChild(S.t(ax + 12, uy + 5, "+", { anchor: "middle", size: 13, fill: "#7c3aed", weight: 600 }));
+      g.appendChild(S.t(bx - 12, uy + 5, "−", { anchor: "middle", size: 13, fill: "#7c3aed", weight: 600 }));
+    } else {
+      g.appendChild(S.t(210, uy, "U_ab = 0 V", { anchor: "middle", size: 13, fill: "#909ba6", mono: 1 }));
+    }
+
+    if (Math.abs(I) > 0.001) {
+      var len = 60 + Math.min(80, Math.abs(I) * 16);
+      var dir = I > 0 ? 1 : -1;
+      S.arrow(g, 210 - dir * len / 2, cy - 40, 210 + dir * len / 2, cy - 40, "#c2410c", 3);
+      g.appendChild(S.t(210, cy - 50, "I = " + S.f(I, 2) + " A",
+        { anchor: "middle", size: 12, fill: "#c2410c", mono: 1, weight: 600, halo: 1 }));
+    }
+
+    var ry = cy + 66;
+    g.appendChild(S.l(ax, ry, bx, ry, { stroke: "#e0dacd", dash: "5 4" }));
+    S.arrow(g, 180, ry, 240, ry, "#b8c1c9", 1.8);
+    g.appendChild(S.t(210, ry + 20, "参考方向（先假设 a→b）", { anchor: "middle", size: 10.5, fill: "#b8c1c9" }));
+    svg.appendChild(g);
+
+    var realDir = Math.abs(Uab) < 0.001 ? "无电流" : (Uab > 0 ? "a → b" : "b → a");
+    $c("a1").textContent = S.f(Uab, 1) + " V";
+    $c("a2").textContent = S.f(I, 2) + " A";
+    $c("a3").textContent = realDir;
+    $c("a2").className = I < 0 ? "r" : "g";
+    $c("a3").className = I < 0 ? "r" : "g";
+
+    S.fxOf("b2").innerHTML =
+      "U_ab = Vₐ − V_b = " + S.f(Va, 1) + " − (" + S.f(Vb, 1) + ") = <span class='v'>" + S.f(Uab, 1) + " V</span><br>" +
+      "I = U_ab/R = " + S.f(Uab, 1) + "/" + S.f(R, 1) + " = <span class='k'>" + S.f(I, 2) + " A</span>" +
+      (I < 0 ? "<br><span class='r'>负数 → 实际从 b 流向 a，与参考方向相反</span>"
+             : "<br><span class='u'>正值 → 实际就从 a 流向 b</span>") + "<br>" +
+      "P = U·I = " + S.f(Uab * I, 2) + " W" + (Uab * I > 0 ? "（吸收，是负载）" : "（发出，起电源作用）");
+  }
+  S.bindC("b2", "va", draw, 1);
+  S.bindC("b2", "vb", draw, 1);
+  S.bindC("b2", "rb", draw, 1);
+  draw();
+}
+
+/* ================= 03 电阻 ================= */
+var MAT = [{ n: "铜", r: 0.0175, c: "#c2410c" }, { n: "铝", r: 0.0283, c: "#8a96a2" },
+           { n: "铁", r: 0.100, c: "#5b4a3f" }, { n: "镍铬", r: 1.10, c: "#7c3aed" }];
+
+function b3() {
+  return S.slide({
+    id: "b3", num: "03", title: "电阻与欧姆定律", tag: "式 1-4 ~ 1-7", h: 430,
+    intro: "R = ρl/S。材料一定，U 和 I 就是一条过原点的直线，斜率就是 R。",
+    controls: [
+      { id: "mat", label: "材料", min: 0, max: 3, step: 1, val: 0, dec: 0 },
+      { id: "len", label: "长度 l（m）", min: 10, max: 2000, step: 10, val: 500, dec: 0 },
+      { id: "sec", label: "截面 S（mm²）", min: 0.5, max: 10, step: 0.5, val: 1, dec: 1 },
+      { id: "uv", label: "端电压 U（V）", min: 0, max: 48, step: 1, val: 24, dec: 0 }
+    ],
+    readouts: [
+      { id: "a1", label: "R = ρl/S", cls: "v", val: "8.750 Ω" },
+      { id: "a2", label: "I = U/R", cls: "g", val: "2.74 A" },
+      { id: "a3", label: "P = UI", val: "65.8 W" },
+      { id: "a4", label: "ρ", val: "0.0175" }
+    ],
+    note: "<b>为什么船上电缆都用铜？</b>铜的 ρ 只有铁的 1/6；铝是铜的 1.6 倍但轻、便宜——岸上高压线爱用铝。船上空间金贵又怕腐蚀，所以基本用铜。选材、选截面、算压降，全靠 R = ρl/S 这三个字母。",
+    task: "材料切到\"铁\"，R 涨多少？截面拖到 10 mm²，又回到多少——差的是不是正好 20 倍？"
+  });
+}
+
+function initB3() {
+  var $c = S.scope("b3"), svg = S.svgOf("b3");
+  function draw() {
+    var mat = MAT[+$c("mat").value];
+    var l = +$c("len").value, sec = +$c("sec").value, U = +$c("uv").value;
+    var R = mat.r * l / sec, I = R > 0 ? U / R : 0, P = U * I;
+    svg.textContent = "";
+    var g = S.mk("g");
+
+    /* 导体 */
+    var bw = 90 + 230 * (Math.log10(l) - 1) / (Math.log10(2000) - 1);
+    var bh = Math.max(18, Math.min(46, sec * 6));
+    var bx0 = 210 - bw / 2, by0 = 82;
+    g.appendChild(S.r(bx0, by0, bw, bh, { fill: mat.c, rx: 4, op: .78 }));
+    g.appendChild(S.t(210, by0 - 12, "l = " + l + " m", { anchor: "middle", size: 11, fill: "#909ba6", mono: 1 }));
+    g.appendChild(S.l(bx0 - 14, by0 - 8, bx0 - 14, by0 + bh + 8, { stroke: "#2f6ea8", w: 1.4 }));
+    g.appendChild(S.t(bx0 - 20, by0 + bh / 2 + 4, "S", { anchor: "end", size: 11, fill: "#2f6ea8", mono: 1 }));
+    g.appendChild(S.t(210, by0 + bh + 26, "S=" + S.f(sec, 1) + " mm²　ρ=" + mat.r,
+      { anchor: "middle", size: 10.5, fill: "#909ba6", mono: 1 }));
+    g.appendChild(S.t(210, by0 + bh + 44, "材料：" + mat.n, { anchor: "middle", size: 12, fill: mat.c, weight: 600 }));
+
+    /* 伏安特性 */
+    var L = 56, T = 176, Rr = 392, B = 400;
+    var Imax = Math.max(1, U > 0 && R > 0 ? U / R * 1.25 : 2);
+    var ytop = U > 0 ? U * 1.15 : 1;
+    var m = S.map(L, T, Rr, B, 0, Imax, 0, ytop);
+    S.axis(g, L, T, Rr, B, 0, Imax, 0, ytop, Imax / 3, ytop / 3,
+      function (v) { return S.f(v, 1); }, function (v) { return S.f(v, 0); }, "I / A", "U / V");
+    g.appendChild(S.p(S.curve(m, function (i) { return i * R; }, 0, Imax, 60), { stroke: "#1d3f63", w: 2.8 }));
+    if (U > 0 && R > 0) {
+      g.appendChild(S.l(m.X(I), B, m.X(I), m.Y(U), { stroke: "#c2410c", dash: "3 3", op: .6 }));
+      g.appendChild(S.l(L, m.Y(U), m.X(I), m.Y(U), { stroke: "#c2410c", dash: "3 3", op: .6 }));
+      g.appendChild(S.c(m.X(I), m.Y(U), 6, { fill: "#c2410c", stroke: S.BG, w: 2 }));
+    }
+
+    svg.appendChild(g);
+
+    $c("a1").textContent = S.f(R, 3) + " Ω";
+    $c("a2").textContent = S.f(I, 2) + " A";
+    $c("a3").textContent = S.f(P, 1) + " W";
+    $c("a4").textContent = mat.r.toFixed(4);
+    $c("matv").textContent = mat.n;
+
+    S.fxOf("b3").innerHTML =
+      "R = ρ·l/S = " + mat.r + " × " + l + " / " + S.f(sec, 1) + " = <span class='v'>" + S.f(R, 3) + " Ω</span><br>" +
+      "I = U/R = " + U + "/" + S.f(R, 3) + " = <span class='k'>" + S.f(I, 2) + " A</span>" +
+      "　P = UI = <span class='k'>" + S.f(P, 1) + " W</span><br>" +
+      "<i>ρ：铜 0.0175　铝 0.0283　铁 0.1　镍铬 1.1（Ω·mm²/m）</i>";
+  }
+  ["len", "sec", "uv", "mat"].forEach(function (k) { S.bindC("b3", k, draw, k === "sec" ? 1 : 0); });
+  draw();
+}
+
+/* ================= 04 串并联 ================= */
+function b4() {
+  return S.slide({
+    id: "b4", num: "04", title: "电阻的串、并联", tag: "式 1-8 前后", h: 430,
+    intro: "上边串联，下边并联，只差两根线。谁分到多少电压、多少电流，正好反过来。",
+    controls: [
+      { id: "e4", label: "电动势 E", min: 6, max: 24, step: 0.5, val: 12, dec: 1 },
+      { id: "s1", label: "R₁", min: 0.5, max: 20, step: 0.5, val: 4, dec: 1 },
+      { id: "s2", label: "R₂", min: 0.5, max: 20, step: 0.5, val: 8, dec: 1 }
+    ],
+    readouts: [
+      { id: "a1", label: "串联 I", cls: "g", val: "1.00 A" },
+      { id: "a2", label: "U₁ / U₂", val: "4.0 / 8.0" },
+      { id: "a3", label: "并联 I", cls: "g", val: "4.50 A" },
+      { id: "a4", label: "I₁ / I₂", val: "3.0 / 1.5" }
+    ],
+    note: "<b>一句话：</b>串联时电流是同一个，电压按电阻大小分；并联时电压是同一个，电流按电阻反比抢。看的是\"什么量被迫相等\"。<br><br>功率也一样：串联 P=I²R 按 R 正比，并联 P=U²/R 按 R 反比。",
+    task: "把 R₂ 拖到 1，串联的 U₂ 掉下去，并联的 I₂ 却涨到最大。为什么是反的？"
+  });
+}
+
+function initB4() {
+  var $c = S.scope("b4"), svg = S.svgOf("b4");
+  function draw() {
+    var E = +$c("e4").value, R1 = +$c("s1").value, R2 = +$c("s2").value;
+    var Is = E / (R1 + R2), U1 = Is * R1, U2 = Is * R2;
+    var Rp = R1 * R2 / (R1 + R2), Ip = E / Rp, I1 = E / R1, I2 = E / R2;
+    svg.textContent = "";
+    var g = S.mk("g");
+
+    /* 串联 */
+    var XL = 52, XR = 366, YT = 42, YB = 182;
+    g.appendChild(S.t(210, 26, "串联", { anchor: "middle", size: 13, fill: "#1d3f63", weight: 600 }));
+    g.appendChild(S.l(XL, YT, XR, YT, { stroke: S.WIRE, w: 2 }));
+    g.appendChild(S.l(XR, YT, XR, YB, { stroke: S.WIRE, w: 2 }));
+    g.appendChild(S.l(XL, YB, XR, YB, { stroke: S.WIRE, w: 2 }));
+    g.appendChild(S.l(XL, YT, XL, YB, { stroke: S.WIRE, w: 2 }));
+    S.battV(g, XL, 112);
+    S.resH(g, 160, YT, R1);
+    S.resV(g, XR, 112, R2);
+    g.appendChild(S.t(160, YT - 12, "R₁=" + S.f(R1, 1) + "Ω", { anchor: "middle", size: 11, fill: "#1d3f63", mono: 1, halo: 1 }));
+    g.appendChild(S.t(XR - 22, 108, "R₂=" + S.f(R2, 1) + "Ω", { anchor: "end", size: 11, fill: "#1d3f63", mono: 1 }));
+    g.appendChild(S.t(XL - 6, 110, "E=" + S.f(E, 1), { anchor: "end", size: 11, fill: "#6b7684", mono: 1 }));
+    S.arrow(g, 230, YB, 205, YB, "#c2410c", 2.2);
+    g.appendChild(S.t(246, YB - 7, "I=" + S.f(Is) + "A", { size: 11, fill: "#c2410c", mono: 1, weight: 600 }));
+    g.appendChild(S.t(160, YT + 24, "U₁=" + S.f(U1, 1) + "V", { anchor: "middle", size: 10.5, fill: "#2f6ea8", mono: 1 }));
+    g.appendChild(S.t(XR - 22, 132, "U₂=" + S.f(U2, 1) + "V", { anchor: "end", size: 10.5, fill: "#2f6ea8", mono: 1 }));
+
+    /* 并联 */
+    var PL = 52, PR = 366, PT = 250, PB = 390;
+    g.appendChild(S.t(210, 234, "并联", { anchor: "middle", size: 13, fill: "#1d3f63", weight: 600 }));
+    g.appendChild(S.l(PL, PT, PR, PT, { stroke: S.WIRE, w: 2 }));
+    g.appendChild(S.l(PL, PB, PR, PB, { stroke: S.WIRE, w: 2 }));
+    g.appendChild(S.l(PL, PT, PL, PB, { stroke: S.WIRE, w: 2 }));
+    g.appendChild(S.l(PR, PT, PR, PB, { stroke: S.WIRE, w: 2 }));
+    g.appendChild(S.l(200, PT, 200, PB, { stroke: S.WIRE, w: 2 }));
+    g.appendChild(S.l(290, PT, 290, PB, { stroke: S.WIRE, w: 2 }));
+    S.battV(g, PL, 320);
+    S.resV(g, 200, 320, R1);
+    S.resV(g, 290, 320, R2);
+    g.appendChild(S.t(PL - 6, 318, "E=" + S.f(E, 1), { anchor: "end", size: 11, fill: "#6b7684", mono: 1 }));
+    g.appendChild(S.t(200, PT + 16, "R₁", { anchor: "middle", size: 11, fill: "#1d3f63", mono: 1 }));
+    g.appendChild(S.t(290, PT + 16, "R₂", { anchor: "middle", size: 11, fill: "#1d3f63", mono: 1 }));
+    S.arrow(g, 300, PB, 325, PB, "#c2410c", 2.2);
+    g.appendChild(S.t(240, PB - 8, "I=" + S.f(Ip) + "A", { anchor: "middle", size: 11, fill: "#c2410c", mono: 1, weight: 600 }));
+    g.appendChild(S.t(200, PB - 16, "I₁=" + S.f(I1), { anchor: "middle", size: 10.5, fill: "#2f6ea8", mono: 1 }));
+    g.appendChild(S.t(290, PB - 16, "I₂=" + S.f(I2), { anchor: "middle", size: 10.5, fill: "#2f6ea8", mono: 1 }));
+    svg.appendChild(g);
+
+    $c("a1").textContent = S.f(Is) + " A";
+    $c("a2").textContent = S.f(U1, 1) + " / " + S.f(U2, 1);
+    $c("a3").textContent = S.f(Ip) + " A";
+    $c("a4").textContent = S.f(I1, 1) + " / " + S.f(I2, 1);
+
+    S.fxOf("b4").innerHTML =
+      "串联 R = " + S.f(R1 + R2, 1) + " Ω　I = E/R = <span class='k'>" + S.f(Is) + " A</span><br>" +
+      "U₁ = I·R₁ = " + S.f(U1, 2) + " V　U₂ = " + S.f(U2, 2) + " V　→ U₁:U₂ = R₁:R₂<br>" +
+      "并联 R = " + S.f(Rp, 3) + " Ω　I = <span class='k'>" + S.f(Ip) + " A</span><br>" +
+      "I₁ = E/R₁ = " + S.f(I1) + " A　I₂ = " + S.f(I2) + " A　→ I₁:I₂ = R₂:R₁";
+  }
+  ["e4", "s1", "s2"].forEach(function (k) { S.bindC("b4", k, draw, 1); });
+  draw();
+}
+
+/* ================= 05 三种状态 ================= */
+function b5() {
+  return S.slide({
+    id: "b5", num: "05", title: "带载、开路与短路", tag: "图 1-9 ~ 1-12", h: 300,
+    intro: "同一个电源，三种状态差别巨大。点下面的按钮切换，看电流和端电压怎么跳。",
+    controls: [
+      { type: "group", id: "stg", items: [{ v: "load", t: "带载" }, { v: "open", t: "开路" }, { v: "short", t: "短路" }] },
+      { id: "e5", label: "电动势 E", min: 6, max: 48, step: 1, val: 24, dec: 0 },
+      { id: "r05", label: "内阻 r₀", min: 0.2, max: 4, step: 0.1, val: 1, dec: 1 },
+      { id: "rl5", label: "负载 R", min: 1, max: 40, step: 0.5, val: 9, dec: 1 }
+    ],
+    readouts: [
+      { id: "a1", label: "电流 I", cls: "g", val: "2.40 A" },
+      { id: "a2", label: "端电压 U", val: "21.6 V" },
+      { id: "a3", label: "负载功率", val: "51.8 W" },
+      { id: "a4", label: "效率 η", val: "90.0 %" }
+    ],
+    note: "<b>为什么短路可怕？</b>R→0 时电流冲到 I<sub>s</sub>=E/r₀。船上 24 V 蓄电池 r₀ 只有几十毫欧，短路电流上千安，能量全砸在内阻和线路上变成热——几分钟就能烧起来。教材 p8 那句\"短路是引发火灾的重要原因\"说的就是这个。",
+    task: "先点开路记下端电压，再点短路看电流跳到多少。为什么这时候端电压是 0？"
+  });
+}
+
+function initB5() {
+  var $c = S.scope("b5"), svg = S.svgOf("b5"), st = "load";
+  function calc() {
+    var E = +$c("e5").value, r0 = +$c("r05").value, R = +$c("rl5").value;
+    var I, U, RL;
+    if (st === "open") { I = 0; U = E; RL = Infinity; }
+    else if (st === "short") { I = E / r0; U = 0; RL = 0; }
+    else { RL = R; I = E / (R + r0); U = I * R; }
+    return { E: E, r0: r0, R: R, I: I, U: U, RL: RL };
+  }
+  function draw() {
+    var s = calc(), E = s.E, r0 = s.r0, R = s.R, I = s.I, U = s.U, RL = s.RL;
+    var Pk = I * I * (RL === Infinity ? 0 : RL), P0 = I * I * r0, PE = E * I;
+    svg.textContent = "";
+    var g = S.mk("g");
+
+    var XL = 80, XR = 330, YT = 42, YB = 248;
+    g.appendChild(S.l(XL, YT, XR, YT, { stroke: S.WIRE, w: 2 }));
+    g.appendChild(S.l(XR, YT, XR, YB, { stroke: S.WIRE, w: 2 }));
+    g.appendChild(S.l(XL, YB, XR, YB, { stroke: S.WIRE, w: 2 }));
+    g.appendChild(S.l(XL, YT, XL, YB, { stroke: S.WIRE, w: 2 }));
+    S.battV(g, XL, 110);
+    g.appendChild(S.l(XL, 127, XL, 148, { stroke: S.WIRE, w: 2 }));
+    S.resV(g, XL, 176, r0, "#7c3aed");
+    g.appendChild(S.l(XL, 206, XL, YB, { stroke: S.WIRE, w: 2 }));
+    g.appendChild(S.t(XL - 8, 106, "E", { anchor: "end", size: 13, fill: "#6b7684", mono: 1 }));
+    g.appendChild(S.t(XL - 8, 180, "r₀", { anchor: "end", size: 13, fill: "#7c3aed", mono: 1 }));
+
+    if (st === "short") {
+      g.appendChild(S.l(XR, YT, XR, YB, { stroke: "#b3261e", w: 5 }));
+      g.appendChild(S.t(XR - 14, 132, "短路", { anchor: "end", size: 13, fill: "#b3261e", weight: 600 }));
+    } else {
+      S.resV(g, XR, 128, RL === Infinity ? 10 : RL, "#1d3f63");
+      g.appendChild(S.t(XR - 24, 124, st === "open" ? "断开" : "R=" + S.f(R, 1) + "Ω",
+        { anchor: "end", size: 11.5, fill: "#1d3f63", mono: 1 }));
+    }
+    if (I > 0.01) {
+      S.arrow(g, 230, YB, 200, YB, "#c2410c", 2.4);
+      g.appendChild(S.t(244, YB - 8, "I=" + S.f(I, 2) + "A", { size: 12, fill: "#c2410c", mono: 1, weight: 600 }));
+    }
+    /* 状态提示 */
+    var msg = st === "open" ? "回路断开 · I = 0 · U = E" :
+              st === "short" ? "R = 0 · U = 0 · 电流最大" :
+              "U = E − Ir₀（端电压低于电动势）";
+    g.appendChild(S.t(210, YB + 34, msg, { anchor: "middle", size: 12,
+      fill: st === "short" ? "#b3261e" : "#5b6a78" }));
+    svg.appendChild(g);
+
+    $c("a1").textContent = S.f(I, 2) + " A";
+    $c("a2").textContent = S.f(U, 2) + " V";
+    $c("a3").textContent = S.f(Pk, 1) + " W";
+    $c("a4").textContent = PE > 0.01 ? S.f(Math.max(Pk, 0) / PE * 100, 1) + " %" : "—";
+    $c("a1").className = st === "short" ? "r" : "g";
+
+    S.fxOf("b5").innerHTML =
+      st === "open" ? "开路：I = 0，U = E = <span class='k'>" + S.f(E, 1) + " V</span>，P = 0<br><i>端电压等于电动势，可以用这个方法测 E</i>"
+      : st === "short" ? "短路：R = 0，U = 0<br>Is = E/r₀ = <span class='r'>" + S.f(E / r0, 2) + " A</span>" +
+        "　P₀ = Is²r₀ = <span class='r'>" + S.f(E / r0 * (E / r0) * r0, 1) + " W</span><br><i>能量全变成热</i>"
+      : "I = E/(R+r₀) = " + S.f(E, 1) + "/(" + S.f(R, 1) + "+" + S.f(r0, 1) + ") = <span class='k'>" + S.f(I, 2) + " A</span><br>" +
+        "U = E − I·r₀ = " + S.f(E, 1) + " − " + S.f(I * r0, 2) + " = <span class='k'>" + S.f(U, 2) + " V</span><br>" +
+        "EI = I²R + I²r₀ → " + S.f(PE, 1) + " = " + S.f(Pk, 1) + " + " + S.f(P0, 1);
+  }
+  S.bindC("b5", "e5", draw, 0);
+  S.bindC("b5", "r05", draw, 1);
+  S.bindC("b5", "rl5", draw, 1);
+  S.bindGroup($c("stg"), function (v) { st = v; draw(); });
+  draw();
+}
+
+/* ================= 06 外特性曲线 ================= */
+function b5b() {
+  return S.slide({
+    id: "b5b", num: "06", title: "电源的外特性", tag: "图 1-10", h: 330,
+    intro: "端电压会跟着电流往下掉：U = E − Ir₀。把这条线画在 U-I 图上，就是外特性曲线，斜率是 −r₀。",
+    controls: [
+      { id: "e6", label: "电动势 E", min: 6, max: 48, step: 1, val: 24, dec: 0 },
+      { id: "r06", label: "内阻 r₀", min: 0.2, max: 4, step: 0.1, val: 1, dec: 1 },
+      { id: "rl6", label: "负载 R", min: 1, max: 40, step: 0.5, val: 9, dec: 1 }
+    ],
+    readouts: [
+      { id: "a1", label: "短路电流 Is", cls: "r", val: "24.0 A" },
+      { id: "a2", label: "当前 I", cls: "g", val: "2.40 A" },
+      { id: "a3", label: "当前 U", val: "21.6 V" },
+      { id: "a4", label: "斜率", val: "−1.0 Ω" }
+    ],
+    note: "<b>怎么读这条线：</b>与纵轴交点是开路电压（= E），与横轴交点是短路电流（= E/r₀）。线上任何一点的横纵坐标，就是某个负载下的电流和端电压。<b>r₀ 越小，线越平，端电压越稳</b>——这就是船上要大容量电源的原因。",
+    task: "把 r₀ 从 4 拖到 0.2，看这条线怎么变平；再看短路电流涨到多少。"
+  });
+}
+
+function initB5b() {
+  var $c = S.scope("b5b"), svg = S.svgOf("b5b");
+  function draw() {
+    var E = +$c("e6").value, r0 = +$c("r06").value, R = +$c("rl6").value;
+    var Is = E / r0, I = E / (R + r0), U = I * R;
+    svg.textContent = "";
+    var g = S.mk("g");
+
+    var L = 62, T = 46, Rr = 396, B = 300;
+    var m = S.map(L, T, Rr, B, 0, Is * 1.08, 0, E * 1.1);
+    S.axis(g, L, T, Rr, B, 0, Is * 1.08, 0, E * 1.1, Is / 3, E / 3,
+      function (v) { return S.f(v, 1); }, function (v) { return S.f(v, 0); }, "I / A", "U / V");
+    g.appendChild(S.p("M" + m.X(0) + " " + m.Y(E) + "L" + m.X(Is) + " " + m.Y(0), { stroke: "#1d3f63", w: 3 }));
+
+    g.appendChild(S.c(m.X(0), m.Y(E), 6.5, { fill: "#15803d", stroke: S.BG, w: 2 }));
+    g.appendChild(S.t(m.X(0) + 12, m.Y(E) + 4, "开路 U=E", { size: 11, fill: "#15803d", mono: 1, halo: 1 }));
+
+    g.appendChild(S.c(m.X(Is), m.Y(0), 6.5, { fill: "#b3261e", stroke: S.BG, w: 2 }));
+    g.appendChild(S.t(m.X(Is) - 4, m.Y(0) - 12, "短路 Is=E/r₀", { anchor: "end", size: 11, fill: "#b3261e", mono: 1, halo: 1 }));
+
+    g.appendChild(S.l(m.X(I), B, m.X(I), m.Y(U), { stroke: "#c2410c", dash: "4 3", op: .6 }));
+    g.appendChild(S.l(L, m.Y(U), m.X(I), m.Y(U), { stroke: "#c2410c", dash: "4 3", op: .6 }));
+    g.appendChild(S.c(m.X(I), m.Y(U), 7, { fill: "#c2410c", stroke: S.BG, w: 2.5 }));
+
+    g.appendChild(S.t(m.X(Is * 0.42), m.Y(E * 0.62) + 4, "斜率 = −r₀",
+      { anchor: "middle", size: 11.5, fill: "#7c3aed", mono: 1, halo: 1 }));
+    svg.appendChild(g);
+
+    $c("a1").textContent = S.f(Is, 1) + " A";
+    $c("a2").textContent = S.f(I, 2) + " A";
+    $c("a3").textContent = S.f(U, 2) + " V";
+    $c("a4").textContent = "−" + S.f(r0, 1) + " Ω";
+
+    S.fxOf("b5b").innerHTML =
+      "U = E − I·r₀　→　斜率 = −r₀ = <span class='v'>−" + S.f(r0, 2) + " Ω</span><br>" +
+      "开路点：I=0，U=E=<span class='k'>" + S.f(E, 1) + " V</span><br>" +
+      "短路点：U=0，Is=E/r₀=<span class='k'>" + S.f(Is, 2) + " A</span><br>" +
+      "当前：I=" + S.f(I, 2) + " A，U=" + S.f(U, 2) + " V" +
+      "　<span class='u'>（R=" + S.f(R, 1) + " Ω）</span>";
+  }
+  S.bindC("b5b", "e6", draw, 0);
+  S.bindC("b5b", "r06", draw, 1);
+  S.bindC("b5b", "rl6", draw, 1);
+  draw();
+}
+
+/* ================= 06 KCL ================= */
+function b6() {
+  return S.slide({
+    id: "b6", num: "07", title: "基尔霍夫电流定律 KCL", tag: "图 1-13、1-14", h: 330,
+    intro: "三条支路、两个电源，欧姆定律不够用了。但盯住节点 B：进去多少必须出来多少。",
+    controls: [
+      { id: "e61", label: "E₁", min: 0, max: 24, step: 0.5, val: 12, dec: 1 },
+      { id: "e62", label: "E₂", min: 0, max: 24, step: 0.5, val: 6, dec: 1 },
+      { id: "r61", label: "R₁", min: 0.5, max: 10, step: 0.5, val: 2, dec: 1 },
+      { id: "r62", label: "R₂", min: 0.5, max: 10, step: 0.5, val: 3, dec: 1 },
+      { id: "r63", label: "R₃", min: 0.5, max: 10, step: 0.5, val: 6, dec: 1 }
+    ],
+    readouts: [
+      { id: "a1", label: "U_BF", val: "8.00 V" },
+      { id: "a2", label: "I₁ 流入", val: "2.00 A" },
+      { id: "a3", label: "I₂ 流入", val: "-0.67 A" },
+      { id: "a4", label: "I₃ 流出", val: "1.33 A" }
+    ],
+    note: "<b>为什么 n 个节点只列 n−1 个方程？</b>节点 B 和 F 列出来的是一个式子——B 的移个项就是 F 的。多列一个方程组就线性相关，解不出来。<br><br>图 1-14 那个\"广义节点\"更狠：把整个闭合面当一个节点，穿进去的电流代数和照样为零。",
+    task: "把 E₂ 拖到 0，看 I₂ 变成多少。为什么这时候它一定是负的？"
+  });
+}
+
+function initB6() {
+  var $c = S.scope("b6"), svg = S.svgOf("b6");
+  function draw() {
+    var E1 = +$c("e61").value, E2 = +$c("e62").value;
+    var R1 = +$c("r61").value, R2 = +$c("r62").value, R3 = +$c("r63").value;
+    var k = 1 / R1 + 1 / R2 + 1 / R3;
+    var Va = (E1 / R1 + E2 / R2) / k;
+    var I1 = (E1 - Va) / R1, I2 = (E2 - Va) / R2, I3 = Va / R3;
+    svg.textContent = "";
+    var g = S.mk("g");
+
+    var YT = 66, YB = 278, X1 = 82, X2 = 210, X3 = 336;
+    g.appendChild(S.l(X1, YT, X3, YT, { stroke: S.WIRE, w: 2 }));
+    g.appendChild(S.l(X1, YB, X3, YB, { stroke: S.WIRE, w: 2 }));
+    [X1, X2, X3].forEach(function (x) { g.appendChild(S.l(x, YT, x, YB, { stroke: S.WIRE, w: 2 })); });
+
+    S.battV(g, X1, 106);
+    S.resV(g, X1, 180, R1);
+    g.appendChild(S.t(X1 - 20, 102, "E₁=" + S.f(E1, 1), { anchor: "end", size: 10.5, fill: "#6b7684", mono: 1 }));
+    g.appendChild(S.t(X1 - 20, 184, "R₁=" + S.f(R1, 1), { anchor: "end", size: 10.5, fill: "#1d3f63", mono: 1 }));
+
+    S.battV(g, X2, 106);
+    S.resV(g, X2, 180, R2);
+    g.appendChild(S.t(X2 + 18, 102, "E₂=" + S.f(E2, 1), { size: 10.5, fill: "#6b7684", mono: 1 }));
+    g.appendChild(S.t(X2 + 18, 184, "R₂=" + S.f(R2, 1), { size: 10.5, fill: "#1d3f63", mono: 1 }));
+
+    S.resV(g, X3, 150, R3);
+    g.appendChild(S.t(X3 - 20, 154, "R₃=" + S.f(R3, 1), { anchor: "end", size: 10.5, fill: "#1d3f63", mono: 1 }));
+
+    function cur(x, y, mag) {
+      if (Math.abs(mag) < 0.004) { g.appendChild(S.c(x, y, 4.5, { fill: S.BG, stroke: "#c2410c", w: 1.8 })); return; }
+      var d = mag >= 0 ? 1 : -1, L2 = 15 + Math.min(16, Math.abs(mag) * 5);
+      S.arrow(g, x, y + L2 * d, x, y - L2 * d, "#c2410c", 2.4);
+    }
+    cur(X1, 140, I1); cur(X2, 140, I2); cur(X3, 215, -I3);
+    g.appendChild(S.t(X1 - 12, 138, "I₁=" + S.f(I1), { anchor: "end", size: 10.5, fill: "#c2410c", mono: 1, halo: 1 }));
+    g.appendChild(S.t(X2 + 12, 138, "I₂=" + S.f(I2), { size: 10.5, fill: "#c2410c", mono: 1, halo: 1 }));
+    g.appendChild(S.t(X3 + 12, 213, "I₃=" + S.f(I3), { size: 10.5, fill: "#c2410c", mono: 1, halo: 1 }));
+
+    S.node(g, X2, YT, "B", { dy: -11 });
+    S.node(g, X2, YB, "F（参考点）", { dy: 20 });
+    svg.appendChild(g);
+
+    var sum = I1 + I2 - I3;
+    $c("a1").textContent = S.f(Va) + " V";
+    $c("a2").textContent = S.f(I1) + " A";
+    $c("a3").textContent = S.f(I2) + " A";
+    $c("a4").textContent = S.f(I3) + " A";
+    $c("a3").className = I2 < 0 ? "a" : "";
+
+    S.fxOf("b6").innerHTML =
+      "<span class='b'>节点 B</span>　I₁ + I₂ − I₃ = 0<br>" +
+      S.f(I1) + " + (" + S.f(I2) + ") − " + S.f(I3) + " = <span class='g'>" + S.z6(sum) + "</span><br>" +
+      "<span class='b'>节点 F</span>　I₃ − I₁ − I₂ = <span class='g'>" + S.z6(I3 - I1 - I2) + "</span><br>" +
+      "<i>两个式子是同一个，移项而已</i><br>" +
+      "U_BF = (" + S.f(E1 / R1) + " + " + S.f(E2 / R2) + ") / " + S.f(k, 3) + " = <span class='k'>" + S.f(Va, 3) + " V</span>";
+  }
+  ["e61", "e62", "r61", "r62", "r63"].forEach(function (k) { S.bindC("b6", k, draw, 1); });
+  draw();
+}
+
+/* ================= 07 KVL ================= */
+function b7() {
+  return S.slide({
+    id: "b7", num: "08", title: "基尔霍夫电压定律 KVL", tag: "图 1-13、1-15", h: 270,
+    intro: "绕一圈，升多少就降多少。换个绕行方向，每一项符号全翻，但 U_AB 那个数不变。",
+    controls: [
+      { type: "group", id: "dirg", items: [{ v: "cw", t: "顺时针 A→C→D→B" }, { v: "ccw", t: "逆时针 A→B→D→C" }] },
+      { id: "e71", label: "E₁", min: 0, max: 24, step: 0.5, val: 12, dec: 1 },
+      { id: "e72", label: "E₂", min: 0, max: 24, step: 0.5, val: 6, dec: 1 },
+      { id: "r7", label: "R", min: 0.5, max: 10, step: 0.5, val: 2, dec: 1 },
+      { id: "i7", label: "电流 I", min: 0, max: 6, step: 0.1, val: 2, dec: 1 }
+    ],
+    readouts: [
+      { id: "a1", label: "U_AB", cls: "v", val: "-2.00 V" },
+      { id: "a2", label: "E₁ 项", val: "−12.00" },
+      { id: "a3", label: "IR 项", val: "+4.00" },
+      { id: "a4", label: "E₂ 项", val: "+6.00" }
+    ],
+    note: "<b>为什么符号难？</b>因为电压和电动势的方向定义正好相反：电压从高电位到低电位，电动势从低到高（教材图 1-6）。顺着绕：遇电压降写\"−\"，遇电动势升写\"+\"；绕反了全部翻过来。<b>换个绕法只是换了记账方式，账还是那笔账。</b>",
+    task: "把 I 拖到 0 看 U_AB 是多少；再拖到 3 A，它会变成 0——两个电动势正好抵消。"
+  });
+}
+
+function initB7() {
+  var $c = S.scope("b7"), svg = S.svgOf("b7"), dir = "cw";
+  function draw() {
+    var E1 = +$c("e71").value, E2 = +$c("e72").value, R = +$c("r7").value, I = +$c("i7").value;
+    var t1 = -E1, t2 = I * R, t3 = E2;
+    var Uab = t1 + t2 + t3;
+    svg.textContent = "";
+    var g = S.mk("g");
+
+    var ax = 34, bx = 386, cy = 150;
+    g.appendChild(S.l(ax, cy, 92, cy, { stroke: S.WIRE, w: 2 }));
+    g.appendChild(S.l(138, cy, 178, cy, { stroke: S.WIRE, w: 2 }));
+    g.appendChild(S.l(242, cy, 278, cy, { stroke: S.WIRE, w: 2 }));
+    g.appendChild(S.l(324, cy, bx, cy, { stroke: S.WIRE, w: 2 }));
+
+    S.battH(g, 115, cy, true);
+    g.appendChild(S.t(115, cy + 30, "E₁=" + S.f(E1, 1), { anchor: "middle", size: 10.5, fill: "#6b7684", mono: 1 }));
+    g.appendChild(S.t(115, cy + 46, "+ 左", { anchor: "middle", size: 9, fill: "#b3bcc5" }));
+    g.appendChild(S.t(78, cy - 14, "C", { anchor: "middle", size: 10.5, fill: "#909ba6" }));
+
+    g.appendChild(S.r(178, cy - 14, 64, 28, { fill: "#fff", stroke: "#1d3f63", sw: 2, rx: 3 }));
+    g.appendChild(S.t(210, cy + 30, "R=" + S.f(R, 1) + "Ω", { anchor: "middle", size: 10.5, fill: "#1d3f63", mono: 1 }));
+
+    S.battH(g, 305, cy);
+    g.appendChild(S.t(305, cy + 30, "E₂=" + S.f(E2, 1), { anchor: "middle", size: 10.5, fill: "#6b7684", mono: 1 }));
+    g.appendChild(S.t(305, cy + 46, "+ 右", { anchor: "middle", size: 9, fill: "#b3bcc5" }));
+    g.appendChild(S.t(342, cy - 14, "D", { anchor: "middle", size: 10.5, fill: "#909ba6" }));
+
+    S.terminal(g, ax, cy, "A", -14, 4);
+    S.terminal(g, bx, cy, "B", 14, 4);
+
+    if (I > 0.01) {
+      S.arrow(g, 160, cy - 38, 195, cy - 38, "#c2410c", 2.4);
+      g.appendChild(S.t(210, cy - 50, "I = " + S.f(I, 1) + " A", { anchor: "middle", size: 11, fill: "#c2410c", mono: 1, weight: 600 }));
+    }
+
+    var arcY = cy + 66;
+    if (dir === "cw") {
+      g.appendChild(S.p("M" + (ax + 26) + " " + arcY + "L" + (bx - 26) + " " + arcY, { stroke: "#2f6ea8", w: 1.8, dash: "7 4" }));
+      S.arrow(g, bx - 44, arcY, bx - 26, arcY, "#2f6ea8", 2.2);
+      g.appendChild(S.t(210, arcY + 24, "绕行 A→C→D→B（顺时针）", { anchor: "middle", size: 10.5, fill: "#2f6ea8" }));
+    } else {
+      g.appendChild(S.p("M" + (bx - 26) + " " + arcY + "L" + (ax + 26) + " " + arcY, { stroke: "#2f6ea8", w: 1.8, dash: "7 4" }));
+      S.arrow(g, ax + 44, arcY, ax + 26, arcY, "#2f6ea8", 2.2);
+      g.appendChild(S.t(210, arcY + 24, "绕行 A→B→D→C（逆时针）", { anchor: "middle", size: 10.5, fill: "#2f6ea8" }));
+    }
+
+    S.arrow(g, ax + 14, cy - 84, bx - 14, cy - 84, "#7c3aed", 1.8);
+    g.appendChild(S.t(210, cy - 94, "U_AB", { anchor: "middle", size: 12, fill: "#7c3aed", weight: 600 }));
+    svg.appendChild(g);
+
+    $c("a1").textContent = S.f(Uab, 2) + " V";
+    $c("a2").textContent = S.f(t1, 2);
+    $c("a3").textContent = S.f(t2, 2);
+    $c("a4").textContent = S.f(t3, 2);
+
+    var html = (dir === "cw")
+      ? "<span class='b'>沿 A→C→D→B</span><br>U_AB = −E₁ + IR + E₂ = " + S.f(t1, 2) + " + " + S.f(t2, 2) + " + " + S.f(t3, 2) +
+        " = <span class='v'>" + S.f(Uab, 2) + " V</span><br><i>E₁ 正极进负极出=电压降取−；R 上电流与绕行同向取+；E₂ 负到正=升，取+</i>"
+      : "<span class='b'>沿 A→B→D→C</span><br>U_AB = −E₂ − IR + E₁ = " + S.f(-t3, 2) + " + " + S.f(-t2, 2) + " + " + S.f(-t1, 2) +
+        " = <span class='v'>" + S.f(Uab, 2) + " V</span><br><i>反着走每项符号全翻，加起来还是同一个数</i>";
+    html += "<br><span class='u'>U_BA = −U_AB = " + S.f(-Uab, 2) + " V；双下标一换符号就翻，大小不变</span>";
+    S.fxOf("b7").innerHTML = html;
+  }
+  ["e71", "e72", "r7", "i7"].forEach(function (k) { S.bindC("b7", k, draw, 1); });
+  S.bindGroup($c("dirg"), function (v) { dir = v; draw(); });
+  draw();
+}
+
+/* ================= 速查 ================= */
+function sheet() {
+  return S.sheetSlide({
+    id: "b8", title: "本节公式速查", tag: "P1–P10",
+    intro: "编号和教材对得上。忘了哪条，回去拖一遍。",
+    task: "做题先问三句：几条支路？几个节点？列几个方程？独立回路数 = 支路数 − 节点数 + 1。",
+    groups: [
+      { title: "电流、电压（1-1 ~ 1-3）", items: ["I = dq/dt", "U_ab = V_a − V_b", "1 A = 10³ mA"] },
+      { title: "功率（1-7）", items: ["P = UI = I²R = U²/R", "P 正=负载，负=电源"] },
+      { title: "电阻（1-4）", items: ["R = ρ·l/S", "铜 0.0175　铝 0.0283　铁 0.1"] },
+      { title: "欧姆定律（1-5、1-6）", items: ["I = U/R（参考方向一致）", "I = −U/R（方向相反）"] },
+      { title: "串联", items: ["I 处处相等", "R = ΣR_i", "U₁/U₂ = R₁/R₂"] },
+      { title: "并联", items: ["U 处处相等", "1/R = Σ(1/R_i)", "I₁/I₂ = R₂/R₁"] },
+      { title: "电源外特性（1-8 ~ 1-12）", items: ["U = E − Ir₀", "开路 U = E", "短路 Is = E/r₀"] },
+      { title: "基尔霍夫（1-13 ~ 1-15）", items: ["KCL：ΣI = 0", "KVL：ΣU = 0 或 ΣIR = ΣE", "n 个节点 → n−1 个方程"] }
+    ]
+  });
+}
+
+/* ================= 注册 ================= */
+S.register({
+  id: "1-1",
+  mount: function (root) {
+    root.innerHTML =
+      S.cover({
+        id: "c0",
+        crumb: "第一章 第一节　P1–P10",
+        title: "直流电路",
+        desc: "公式一只手数得过来。真正要练的是：看到电路图就知道电流往哪走、电压哪头高、符号取正还是取负。",
+        meta: ["七块动手", "先拖再看公式", "底部有自测"]
+      }) +
+      b1() + b2() + b3() + b4() + b5() + b5b() + b6() + b7() + sheet() +
+      S.endCard({
+        id: "c9",
+        title: "第一节完",
+        desc: "下一节：正弦交流电路",
+        next: "继续 →"
+      });
+
+    initB1(); initB2(); initB3(); initB4(); initB5(); initB5b(); initB6(); initB7();
+  }
+});
+})();
+
+</script>
+
+<script>SSAPP.boot();</script>
+</body>
+</html>
