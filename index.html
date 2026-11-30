@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="ss-ver" content="29933380">
+<meta name="ss-ver" content="29933387">
 <meta name="theme-color" content="#f4f1e9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -258,7 +258,7 @@ details.s-more .task b{color:var(--amber);margin-right:4px}
 }
 
 /* ================= 速查表 ================= */
-.sheet{display:flex;flex-direction:column;gap:8px}
+.sheet{display:flex;flex-direction:column;gap:8px;padding-bottom:76px}
 .sheet>div{background:#f7f4ec;border:1px solid var(--line2);border-radius:9px;padding:9px 12px}
 .sheet b{display:block;font-size:11px;color:var(--blue2);letter-spacing:.05em;margin-bottom:4px;font-weight:600}
 .sheet code{display:block;font:12px/1.9 var(--mono);color:#2b3a49;white-space:nowrap;overflow-x:auto}
@@ -309,6 +309,10 @@ details.s-more .task b{color:var(--amber);margin-right:4px}
 #updProg i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f6ea8,#15803d);
   border-radius:3px;transition:width .3s}
 .unote{margin:14px 0 0;font-size:11.5px;line-height:1.7;color:#a8b0b8}
+
+.task{background:#fff8ec;border:1px solid #f0dfc0;border-radius:9px;
+  padding:9px 12px;font-size:12.5px;line-height:1.65;color:#7a5c22}
+.task b{color:var(--amber);font-weight:600;margin-right:4px}
 
 </style>
 </head>
@@ -514,8 +518,9 @@ S.bind = function (el, cb, dec) {
   if (typeof el === "string") el = document.getElementById(el);
   if (!el) return null;
   var o = document.getElementById(el.id + "v");
+  var unit = el.getAttribute("data-unit") || "";
   function up() {
-    if (o) o.textContent = (+el.value).toFixed(dec === undefined ? 0 : dec);
+    if (o) o.textContent = (+el.value).toFixed(dec === undefined ? 0 : dec) + unit;
     cb();
   }
   el.addEventListener("input", up);
@@ -577,7 +582,8 @@ S.slide = function (o) {
         out += '<label class="f"><span class="fl">' + c.label +
           '<b id="' + o.id + '-' + c.id + 'v">' + (+c.val).toFixed(dec) + '</b></span>' +
           '<input type="range" id="' + o.id + '-' + c.id + '" min="' + c.min + '" max="' + c.max +
-          '" step="' + c.step + '" value="' + c.val + '"></label>';
+          '" step="' + c.step + '" value="' + c.val +
+          '" data-unit="' + (c.unit || "") + '"></label>';
       }
     });
     out += '</div>';
@@ -712,10 +718,18 @@ function markActive(id) {
 }
 
 /* ---------- 卡片流 ---------- */
-function goto(i, smooth) {
+function goto(i, instant) {
   if (!deck || curCount <= 0) return;
   i = Math.max(0, Math.min(curCount - 1, i));
-  deck.scrollTo({ left: i * deck.clientWidth, behavior: smooth === false ? "auto" : "smooth" });
+  var w = deck.clientWidth || 1;
+  var target = i * w;
+  if (instant) { deck.scrollLeft = target; return; }
+  try { deck.scrollTo({ left: target, behavior: "smooth" }); }
+  catch (e) { deck.scrollLeft = target; return; }
+  /* 兜底：某些 WebView 不给平滑滚动，超时还没到位就直接设 */
+  setTimeout(function () {
+    if (Math.abs(deck.scrollLeft - target) > 6) deck.scrollLeft = target;
+  }, 340);
 }
 
 function syncBar() {
@@ -754,9 +768,10 @@ function show(id) {
     S.sections[id].mount(deck);
     curCount = Math.max(1, deck.children.length);
     try { localStorage.setItem(lastKey, id); } catch (e) {}
-    var go = document.getElementById(id + "-go");
+    /* 按钮在 section 生成的 DOM 里，按结构找，别按 id 拼 */
+    var go = deck.querySelector(".cover .go");
     if (go) go.onclick = function () { goto(1); };
-    var nx = document.getElementById(id + "-next");
+    var nx = deck.querySelector(".end button");
     if (nx) {
       var next = FLAT[idx + 1];
       if (next) {
@@ -1031,9 +1046,9 @@ function b1() {
     id: "b1", num: "01", title: "电路的组成与电路模型", tag: "图 1-3", h: 300,
     intro: "电源、负载、中间环节——一个完整电路就这三样。电池有内阻，导线和开关的电阻小到可以不管。",
     controls: [
-      { id: "e1", label: "电动势 E", min: 1.5, max: 6, step: 0.1, val: 3, dec: 1 },
-      { id: "r0", label: "内阻 r₀", min: 0.1, max: 2, step: 0.1, val: 0.5, dec: 1 },
-      { id: "rl", label: "灯泡电阻 R", min: 2, max: 30, step: 0.5, val: 10, dec: 1 },
+      { id: "e1", label: "电动势 E", min: 1.5, max: 6, step: 0.1, val: 3, dec: 1, unit: " V" },
+      { id: "r0", label: "内阻 r₀", min: 0.1, max: 2, step: 0.1, val: 0.5, dec: 1, unit: " Ω" },
+      { id: "rl", label: "灯泡电阻 R", min: 2, max: 30, step: 0.5, val: 10, dec: 1, unit: " Ω" },
       { type: "btn", id: "sw1", text: "断开开关" }
     ],
     readouts: [
@@ -1067,8 +1082,8 @@ function initB1() {
     g.appendChild(S.l(XL, 145, XL, 172, { stroke: S.WIRE, w: 2 }));
     S.resV(g, XL, 196, r0, "#7c3aed");
     g.appendChild(S.l(XL, 224, XL, YB, { stroke: S.WIRE, w: 2 }));
-    g.appendChild(S.t(XL - 6, 126, "E=" + S.f(E, 1) + "V", { anchor: "end", size: 11.5, fill: "#6b7684", mono: 1 }));
-    g.appendChild(S.t(XL - 6, 200, "r₀=" + S.f(r0, 1) + "Ω", { anchor: "end", size: 11.5, fill: "#7c3aed", mono: 1 }));
+    g.appendChild(S.t(XL - 14, 126, "E=" + S.f(E, 1) + "V", { anchor: "end", size: 11.5, fill: "#6b7684", mono: 1 }));
+    g.appendChild(S.t(XL - 14, 200, "r₀=" + S.f(r0, 1) + "Ω", { anchor: "end", size: 11.5, fill: "#7c3aed", mono: 1 }));
 
     var sx1 = 186, sx2 = 250;
     g.appendChild(S.l(XL, YT, sx1, YT, { stroke: S.WIRE, w: 2 }));
@@ -1090,10 +1105,10 @@ function initB1() {
     if (closed && I > 0.001) {
       S.arrow(g, 268, YB, 240, YB, "#c2410c", 2.4);
       g.appendChild(S.t(286, YB - 8, "I = " + S.f(I, 3) + " A", { size: 12, fill: "#c2410c", mono: 1, weight: 600 }));
-      g.appendChild(S.l(XL + 18, 96, XL + 18, 160, { stroke: "#2f6ea8", w: 1.5 }));
-      g.appendChild(S.l(XL + 12, 96, XL + 24, 96, { stroke: "#2f6ea8", w: 1.5 }));
-      g.appendChild(S.l(XL + 12, 160, XL + 24, 160, { stroke: "#2f6ea8", w: 1.5 }));
-      g.appendChild(S.t(XL + 28, 130, "U=" + S.f(U, 2) + "V", { size: 11, fill: "#2f6ea8", weight: 600, mono: 1 }));
+      g.appendChild(S.l(XL + 24, 100, XL + 24, 156, { stroke: "#2f6ea8", w: 1.5 }));
+      g.appendChild(S.l(XL + 18, 100, XL + 30, 100, { stroke: "#2f6ea8", w: 1.5 }));
+      g.appendChild(S.l(XL + 18, 156, XL + 30, 156, { stroke: "#2f6ea8", w: 1.5 }));
+      g.appendChild(S.t(XL + 34, 130, "U=" + S.f(U, 2) + "V", { size: 11, fill: "#2f6ea8", weight: 600, mono: 1 }));
     }
     g.appendChild(S.t(210, YB + 34,
       closed ? "I = E/(R+r₀)　U = E − Ir₀" : "I = 0，端电压 U = E",
@@ -1130,9 +1145,9 @@ function b2() {
     id: "b2", num: "02", title: "电流与电压的参考方向", tag: "图 1-4、1-5", h: 268,
     intro: "算之前先\"假设\"一个方向。算出来是正的，实际就和假设一致；是负的，就反过来。",
     controls: [
-      { id: "va", label: "a 点电位 Vₐ", min: -12, max: 12, step: 0.5, val: 12, dec: 1 },
-      { id: "vb", label: "b 点电位 V_b", min: -12, max: 12, step: 0.5, val: 3, dec: 1 },
-      { id: "rb", label: "电阻 R", min: 1, max: 20, step: 0.5, val: 6, dec: 1 }
+      { id: "va", label: "a 点电位 Vₐ", min: -12, max: 12, step: 0.5, val: 12, dec: 1, unit: " V" },
+      { id: "vb", label: "b 点电位 V_b", min: -12, max: 12, step: 0.5, val: 3, dec: 1, unit: " V" },
+      { id: "rb", label: "电阻 R", min: 1, max: 20, step: 0.5, val: 6, dec: 1, unit: " Ω" }
     ],
     readouts: [
       { id: "a1", label: "U_ab", cls: "v", val: "9.0 V" },
@@ -1214,13 +1229,13 @@ var MAT = [{ n: "铜", r: 0.0175, c: "#c2410c" }, { n: "铝", r: 0.0283, c: "#8a
 
 function b3() {
   return S.slide({
-    id: "b3", num: "03", title: "电阻与欧姆定律", tag: "式 1-4 ~ 1-7", h: 430,
+    id: "b3", num: "03", title: "电阻与欧姆定律", tag: "式 1-4 ~ 1-7", h: 452,
     intro: "R = ρl/S。材料一定，U 和 I 就是一条过原点的直线，斜率就是 R。",
     controls: [
       { id: "mat", label: "材料", min: 0, max: 3, step: 1, val: 0, dec: 0 },
-      { id: "len", label: "长度 l（m）", min: 10, max: 2000, step: 10, val: 500, dec: 0 },
-      { id: "sec", label: "截面 S（mm²）", min: 0.5, max: 10, step: 0.5, val: 1, dec: 1 },
-      { id: "uv", label: "端电压 U（V）", min: 0, max: 48, step: 1, val: 24, dec: 0 }
+      { id: "len", label: "长度 l", min: 10, max: 2000, step: 10, val: 500, dec: 0, unit: " m" },
+      { id: "sec", label: "截面 S", min: 0.5, max: 10, step: 0.5, val: 1, dec: 1, unit: " mm²" },
+      { id: "uv", label: "端电压 U", min: 0, max: 48, step: 1, val: 24, dec: 0, unit: " V" }
     ],
     readouts: [
       { id: "a1", label: "R = ρl/S", cls: "v", val: "8.750 Ω" },
@@ -1245,23 +1260,24 @@ function initB3() {
     /* 导体 */
     var bw = 90 + 230 * (Math.log10(l) - 1) / (Math.log10(2000) - 1);
     var bh = Math.max(18, Math.min(46, sec * 6));
-    var bx0 = 210 - bw / 2, by0 = 82;
+    var bx0 = 210 - bw / 2, by0 = 74;
     g.appendChild(S.r(bx0, by0, bw, bh, { fill: mat.c, rx: 4, op: .78 }));
     g.appendChild(S.t(210, by0 - 12, "l = " + l + " m", { anchor: "middle", size: 11, fill: "#909ba6", mono: 1 }));
     g.appendChild(S.l(bx0 - 14, by0 - 8, bx0 - 14, by0 + bh + 8, { stroke: "#2f6ea8", w: 1.4 }));
     g.appendChild(S.t(bx0 - 20, by0 + bh / 2 + 4, "S", { anchor: "end", size: 11, fill: "#2f6ea8", mono: 1 }));
-    g.appendChild(S.t(210, by0 + bh + 26, "S=" + S.f(sec, 1) + " mm²　ρ=" + mat.r,
+    g.appendChild(S.t(210, by0 + bh + 24, "S=" + S.f(sec, 1) + " mm²　ρ=" + mat.r,
       { anchor: "middle", size: 10.5, fill: "#909ba6", mono: 1 }));
     g.appendChild(S.t(210, by0 + bh + 44, "材料：" + mat.n, { anchor: "middle", size: 12, fill: mat.c, weight: 600 }));
 
     /* 伏安特性 */
-    var L = 56, T = 176, Rr = 392, B = 400;
+    var L = 58, T = 196, Rr = 392, B = 402;
     var Imax = Math.max(1, U > 0 && R > 0 ? U / R * 1.25 : 2);
     var ytop = U > 0 ? U * 1.15 : 1;
     var m = S.map(L, T, Rr, B, 0, Imax, 0, ytop);
     S.axis(g, L, T, Rr, B, 0, Imax, 0, ytop, Imax / 3, ytop / 3,
       function (v) { return S.f(v, 1); }, function (v) { return S.f(v, 0); }, "I / A", "U / V");
-    g.appendChild(S.p(S.curve(m, function (i) { return i * R; }, 0, Imax, 60), { stroke: "#1d3f63", w: 2.8 }));
+    var imaxDraw = Math.min(Imax, ytop / Math.max(R, 1e-6));
+    g.appendChild(S.p(S.curve(m, function (i) { return i * R; }, 0, imaxDraw, 60), { stroke: "#1d3f63", w: 2.8 }));
     if (U > 0 && R > 0) {
       g.appendChild(S.l(m.X(I), B, m.X(I), m.Y(U), { stroke: "#c2410c", dash: "3 3", op: .6 }));
       g.appendChild(S.l(L, m.Y(U), m.X(I), m.Y(U), { stroke: "#c2410c", dash: "3 3", op: .6 }));
@@ -1292,9 +1308,9 @@ function b4() {
     id: "b4", num: "04", title: "电阻的串、并联", tag: "式 1-8 前后", h: 430,
     intro: "上边串联，下边并联，只差两根线。谁分到多少电压、多少电流，正好反过来。",
     controls: [
-      { id: "e4", label: "电动势 E", min: 6, max: 24, step: 0.5, val: 12, dec: 1 },
-      { id: "s1", label: "R₁", min: 0.5, max: 20, step: 0.5, val: 4, dec: 1 },
-      { id: "s2", label: "R₂", min: 0.5, max: 20, step: 0.5, val: 8, dec: 1 }
+      { id: "e4", label: "电动势 E", min: 6, max: 24, step: 0.5, val: 12, dec: 1, unit: " V" },
+      { id: "s1", label: "R₁", min: 0.5, max: 20, step: 0.5, val: 4, dec: 1, unit: " Ω" },
+      { id: "s2", label: "R₂", min: 0.5, max: 20, step: 0.5, val: 8, dec: 1, unit: " Ω" }
     ],
     readouts: [
       { id: "a1", label: "串联 I", cls: "g", val: "1.00 A" },
@@ -1377,9 +1393,9 @@ function b5() {
     intro: "同一个电源，三种状态差别巨大。点下面的按钮切换，看电流和端电压怎么跳。",
     controls: [
       { type: "group", id: "stg", items: [{ v: "load", t: "带载" }, { v: "open", t: "开路" }, { v: "short", t: "短路" }] },
-      { id: "e5", label: "电动势 E", min: 6, max: 48, step: 1, val: 24, dec: 0 },
-      { id: "r05", label: "内阻 r₀", min: 0.2, max: 4, step: 0.1, val: 1, dec: 1 },
-      { id: "rl5", label: "负载 R", min: 1, max: 40, step: 0.5, val: 9, dec: 1 }
+      { id: "e5", label: "电动势 E", min: 6, max: 48, step: 1, val: 24, dec: 0, unit: " V" },
+      { id: "r05", label: "内阻 r₀", min: 0.2, max: 4, step: 0.1, val: 1, dec: 1, unit: " Ω" },
+      { id: "rl5", label: "负载 R", min: 1, max: 40, step: 0.5, val: 9, dec: 1, unit: " Ω" }
     ],
     readouts: [
       { id: "a1", label: "电流 I", cls: "g", val: "2.40 A" },
@@ -1467,9 +1483,9 @@ function b5b() {
     id: "b5b", num: "06", title: "电源的外特性", tag: "图 1-10", h: 330,
     intro: "端电压会跟着电流往下掉：U = E − Ir₀。把这条线画在 U-I 图上，就是外特性曲线，斜率是 −r₀。",
     controls: [
-      { id: "e6", label: "电动势 E", min: 6, max: 48, step: 1, val: 24, dec: 0 },
-      { id: "r06", label: "内阻 r₀", min: 0.2, max: 4, step: 0.1, val: 1, dec: 1 },
-      { id: "rl6", label: "负载 R", min: 1, max: 40, step: 0.5, val: 9, dec: 1 }
+      { id: "e6", label: "电动势 E", min: 6, max: 48, step: 1, val: 24, dec: 0, unit: " V" },
+      { id: "r06", label: "内阻 r₀", min: 0.2, max: 4, step: 0.1, val: 1, dec: 1, unit: " Ω" },
+      { id: "rl6", label: "负载 R", min: 1, max: 40, step: 0.5, val: 9, dec: 1, unit: " Ω" }
     ],
     readouts: [
       { id: "a1", label: "短路电流 Is", cls: "r", val: "24.0 A" },
@@ -1534,11 +1550,11 @@ function b6() {
     id: "b6", num: "07", title: "基尔霍夫电流定律 KCL", tag: "图 1-13、1-14", h: 330,
     intro: "三条支路、两个电源，欧姆定律不够用了。但盯住节点 B：进去多少必须出来多少。",
     controls: [
-      { id: "e61", label: "E₁", min: 0, max: 24, step: 0.5, val: 12, dec: 1 },
-      { id: "e62", label: "E₂", min: 0, max: 24, step: 0.5, val: 6, dec: 1 },
-      { id: "r61", label: "R₁", min: 0.5, max: 10, step: 0.5, val: 2, dec: 1 },
-      { id: "r62", label: "R₂", min: 0.5, max: 10, step: 0.5, val: 3, dec: 1 },
-      { id: "r63", label: "R₃", min: 0.5, max: 10, step: 0.5, val: 6, dec: 1 }
+      { id: "e61", label: "E₁", min: 0, max: 24, step: 0.5, val: 12, dec: 1, unit: " V" },
+      { id: "e62", label: "E₂", min: 0, max: 24, step: 0.5, val: 6, dec: 1, unit: " V" },
+      { id: "r61", label: "R₁", min: 0.5, max: 10, step: 0.5, val: 2, dec: 1, unit: " Ω" },
+      { id: "r62", label: "R₂", min: 0.5, max: 10, step: 0.5, val: 3, dec: 1, unit: " Ω" },
+      { id: "r63", label: "R₃", min: 0.5, max: 10, step: 0.5, val: 6, dec: 1, unit: " Ω" }
     ],
     readouts: [
       { id: "a1", label: "U_BF", val: "8.00 V" },
@@ -1615,14 +1631,14 @@ function initB6() {
 /* ================= 07 KVL ================= */
 function b7() {
   return S.slide({
-    id: "b7", num: "08", title: "基尔霍夫电压定律 KVL", tag: "图 1-13、1-15", h: 270,
+    id: "b7", num: "08", title: "基尔霍夫电压定律 KVL", tag: "图 1-13、1-15", h: 262,
     intro: "绕一圈，升多少就降多少。换个绕行方向，每一项符号全翻，但 U_AB 那个数不变。",
     controls: [
       { type: "group", id: "dirg", items: [{ v: "cw", t: "顺时针 A→C→D→B" }, { v: "ccw", t: "逆时针 A→B→D→C" }] },
-      { id: "e71", label: "E₁", min: 0, max: 24, step: 0.5, val: 12, dec: 1 },
-      { id: "e72", label: "E₂", min: 0, max: 24, step: 0.5, val: 6, dec: 1 },
-      { id: "r7", label: "R", min: 0.5, max: 10, step: 0.5, val: 2, dec: 1 },
-      { id: "i7", label: "电流 I", min: 0, max: 6, step: 0.1, val: 2, dec: 1 }
+      { id: "e71", label: "E₁", min: 0, max: 24, step: 0.5, val: 12, dec: 1, unit: " V" },
+      { id: "e72", label: "E₂", min: 0, max: 24, step: 0.5, val: 6, dec: 1, unit: " V" },
+      { id: "r7", label: "R", min: 0.5, max: 10, step: 0.5, val: 2, dec: 1, unit: " Ω" },
+      { id: "i7", label: "电流 I", min: 0, max: 6, step: 0.1, val: 2, dec: 1, unit: " A" }
     ],
     readouts: [
       { id: "a1", label: "U_AB", cls: "v", val: "-2.00 V" },
@@ -1644,7 +1660,7 @@ function initB7() {
     svg.textContent = "";
     var g = S.mk("g");
 
-    var ax = 34, bx = 386, cy = 150;
+    var ax = 34, bx = 386, cy = 146;
     g.appendChild(S.l(ax, cy, 92, cy, { stroke: S.WIRE, w: 2 }));
     g.appendChild(S.l(138, cy, 178, cy, { stroke: S.WIRE, w: 2 }));
     g.appendChild(S.l(242, cy, 278, cy, { stroke: S.WIRE, w: 2 }));
@@ -1675,11 +1691,11 @@ function initB7() {
     if (dir === "cw") {
       g.appendChild(S.p("M" + (ax + 26) + " " + arcY + "L" + (bx - 26) + " " + arcY, { stroke: "#2f6ea8", w: 1.8, dash: "7 4" }));
       S.arrow(g, bx - 44, arcY, bx - 26, arcY, "#2f6ea8", 2.2);
-      g.appendChild(S.t(210, arcY + 24, "绕行 A→C→D→B（顺时针）", { anchor: "middle", size: 10.5, fill: "#2f6ea8" }));
+      g.appendChild(S.t(210, arcY + 28, "绕行 A→C→D→B（顺时针）", { anchor: "middle", size: 10.5, fill: "#2f6ea8" }));
     } else {
       g.appendChild(S.p("M" + (bx - 26) + " " + arcY + "L" + (ax + 26) + " " + arcY, { stroke: "#2f6ea8", w: 1.8, dash: "7 4" }));
       S.arrow(g, ax + 44, arcY, ax + 26, arcY, "#2f6ea8", 2.2);
-      g.appendChild(S.t(210, arcY + 24, "绕行 A→B→D→C（逆时针）", { anchor: "middle", size: 10.5, fill: "#2f6ea8" }));
+      g.appendChild(S.t(210, arcY + 28, "绕行 A→B→D→C（逆时针）", { anchor: "middle", size: 10.5, fill: "#2f6ea8" }));
     }
 
     S.arrow(g, ax + 14, cy - 84, bx - 14, cy - 84, "#7c3aed", 1.8);
@@ -1711,14 +1727,26 @@ function sheet() {
     intro: "编号和教材对得上。忘了哪条，回去拖一遍。",
     task: "做题先问三句：几条支路？几个节点？列几个方程？独立回路数 = 支路数 − 节点数 + 1。",
     groups: [
-      { title: "电流、电压（1-1 ~ 1-3）", items: ["I = dq/dt", "U_ab = V_a − V_b", "1 A = 10³ mA"] },
-      { title: "功率（1-7）", items: ["P = UI = I²R = U²/R", "P 正=负载，负=电源"] },
-      { title: "电阻（1-4）", items: ["R = ρ·l/S", "铜 0.0175　铝 0.0283　铁 0.1"] },
-      { title: "欧姆定律（1-5、1-6）", items: ["I = U/R（参考方向一致）", "I = −U/R（方向相反）"] },
-      { title: "串联", items: ["I 处处相等", "R = ΣR_i", "U₁/U₂ = R₁/R₂"] },
-      { title: "并联", items: ["U 处处相等", "1/R = Σ(1/R_i)", "I₁/I₂ = R₂/R₁"] },
-      { title: "电源外特性（1-8 ~ 1-12）", items: ["U = E − Ir₀", "开路 U = E", "短路 Is = E/r₀"] },
-      { title: "基尔霍夫（1-13 ~ 1-15）", items: ["KCL：ΣI = 0", "KVL：ΣU = 0 或 ΣIR = ΣE", "n 个节点 → n−1 个方程"] }
+      { title: "基本量（1-1 ~ 1-7）", items: [
+        "I = q/t　　U_ab = V_a − V_b",
+        "P = UI = I²R = U²/R　（正=负载）"
+      ]},
+      { title: "电阻与欧姆定律（1-4 ~ 1-6）", items: [
+        "R = ρ·l/S　（铜 0.0175 铝 0.0283 铁 0.1）",
+        "I = U/R　（参考方向相反时取 −U/R）"
+      ]},
+      { title: "串、并联", items: [
+        "串联：I 相等，R = ΣR，U₁/U₂ = R₁/R₂",
+        "并联：U 相等，1/R = Σ(1/R_i)，I₁/I₂ = R₂/R₁"
+      ]},
+      { title: "电源外特性（1-8 ~ 1-12）", items: [
+        "U = E − I·r₀",
+        "开路 U = E　短路 Is = E/r₀"
+      ]},
+      { title: "基尔霍夫（1-13 ~ 1-15）", items: [
+        "KCL：ΣI = 0　（n 个节点列 n−1 个）",
+        "KVL：ΣU = 0 或 ΣIR = ΣE"
+      ]}
     ]
   });
 }
